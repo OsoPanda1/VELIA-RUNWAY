@@ -4,7 +4,7 @@ import { LEVELS, useModels, type ModelLevel } from "@/lib/models";
 
 export const Route = createFileRoute("/modelos/")({
   validateSearch: (s: Record<string, unknown>): { nivel: ModelLevel | undefined } => ({
-    nivel: LEVELS.some((l) => l.id === s.nivel) ? (s.nivel as ModelLevel) : undefined,
+    nivel: LEVELS.some((l) => l.id === s["nivel"]) ? (s["nivel"] as ModelLevel) : undefined,
   }),
   head: () => ({
     meta: [

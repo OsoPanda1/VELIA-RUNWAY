@@ -8,8 +8,8 @@ import { lovable } from "@/integrations/lovable/index";
 
 type Tipo = "model" | "agency";
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { tipo?: Tipo } => ({
-    tipo: s.tipo === "model" || s.tipo === "agency" ? s.tipo : undefined,
+  validateSearch: (s: Record<string, unknown>): { tipo?: Tipo | undefined } => ({
+    tipo: s["tipo"] === "model" || s["tipo"] === "agency" ? (s["tipo"] as Tipo) : undefined,
   }),
   head: () => ({
     meta: [
@@ -40,12 +40,12 @@ function AuthPage() {
         options: { emailRedirectTo: window.location.origin, data: { account_type: tipo, full_name: String(f.get("name")) } },
       });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       toast.success("Revisa tu correo para confirmar tu cuenta.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return toast.error("Correo o contraseña incorrectos.");
+      if (error) { toast.error("Correo o contraseña incorrectos."); return; }
       navigate({ to: "/mi-perfil" });
     }
   }

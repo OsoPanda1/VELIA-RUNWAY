@@ -70,7 +70,7 @@ function ModelEditor({ d }: { d: Me }) {
   async function addPhotos(files: FileList | null) {
     if (!files) return;
     const room = 4 - photos.length;
-    if (room <= 0) return toast.error("Máximo 4 fotos.");
+    if (room <= 0) { toast.error("Máximo 4 fotos."); return; }
     setBusy(true);
     const added: string[] = [];
     for (const f of Array.from(files).slice(0, room)) { const p = await upload(f); if (p) added.push(p); }
@@ -84,7 +84,7 @@ function ModelEditor({ d }: { d: Me }) {
     const s = (k: string) => (String(f.get(k) ?? "").trim() || null);
     const n = (k: string) => (s(k) ? Number(s(k)) : null);
     const name = s("stage_name");
-    if (!name) return toast.error("Agrega tu nombre artístico.");
+    if (!name) { toast.error("Agrega tu nombre artístico."); return; }
     setBusy(true);
     const row = {
       user_id: d.uid, stage_name: name, city: s("city"), age: n("age"), height_cm: n("height_cm"),
@@ -97,7 +97,7 @@ function ModelEditor({ d }: { d: Me }) {
       user_id: d.uid, email: s("c_email"), phone: s("c_phone"), whatsapp: s("c_whatsapp"), instagram: s("c_instagram"),
     });
     setBusy(false);
-    if (r1.error || r2.error) return toast.error("No se pudo guardar.");
+    if (r1.error || r2.error) { toast.error("No se pudo guardar."); return; }
     toast.success("¡Perfil publicado!");
     qc.invalidateQueries();
   }
