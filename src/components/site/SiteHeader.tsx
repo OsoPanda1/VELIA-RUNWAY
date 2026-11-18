@@ -13,6 +13,7 @@ export function SiteHeader() {
         </Link>
         <div className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
           <Link to="/modelos" search={{ nivel: undefined }} className="hover:text-foreground" activeProps={{ className: "text-foreground" }}>Modelos</Link>
+          <Link to="/castings" className="hover:text-foreground" activeProps={{ className: "text-foreground" }}>Castings</Link>
           <Link to="/precios" className="hover:text-foreground" activeProps={{ className: "text-foreground" }}>Membresía</Link>
           {user && <Link to="/mi-perfil" className="hover:text-foreground" activeProps={{ className: "text-foreground" }}>Mi perfil</Link>}
         </div>

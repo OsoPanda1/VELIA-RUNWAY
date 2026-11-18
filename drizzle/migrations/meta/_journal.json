@@ -15,6 +15,13 @@
       "when": 1794897542481,
       "tag": "0001_model_media_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795031586170,
+      "tag": "0002_create_castings",
+      "breakpoints": true
     }
   ]
 }

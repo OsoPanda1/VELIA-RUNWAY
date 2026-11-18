@@ -17,8 +17,12 @@ export const SPECIALTIES = [
   "Pasarela", "Expos y congresos", "Promotoría", "Fitness", "Redes sociales",
 ];
 
-export const MONTHLY_FEE_MXN = 50;
 export const FREE_MODEL_SLOTS = 200;
+export const FREE_AGENCY_SLOTS = 50;
+export const PLANS = {
+  model: { normal: 50, premium: 149 },
+  agency: { normal: 200, premium: 499 },
+} as const;
 
 export const levelLabel = (l: ModelLevel) => LEVELS.find((x) => x.id === l)?.label ?? l;
 

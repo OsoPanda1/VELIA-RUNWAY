@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CastingsRouteImport } from './routes/castings'
 import { Route as PreciosRouteImport } from './routes/precios'
 import { Route as AuthenticatedMiPerfilRouteImport } from './routes/_authenticated/mi-perfil'
 import { Route as ModelosIndexRouteImport } from './routes/modelos.index'
@@ -29,6 +30,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CastingsRoute = CastingsRouteImport.update({
+  id: '/castings',
+  path: '/castings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PreciosRoute = PreciosRouteImport.update({
@@ -55,6 +61,7 @@ const ModelosIdRoute = ModelosIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/castings': typeof CastingsRoute
   '/precios': typeof PreciosRoute
   '/mi-perfil': typeof AuthenticatedMiPerfilRoute
   '/modelos/$id': typeof ModelosIdRoute
@@ -63,6 +70,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/castings': typeof CastingsRoute
   '/precios': typeof PreciosRoute
   '/mi-perfil': typeof AuthenticatedMiPerfilRoute
   '/modelos/$id': typeof ModelosIdRoute
@@ -73,6 +81,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/castings': typeof CastingsRoute
   '/precios': typeof PreciosRoute
   '/_authenticated/mi-perfil': typeof AuthenticatedMiPerfilRoute
   '/modelos/$id': typeof ModelosIdRoute
@@ -81,14 +90,28 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/precios' | '/mi-perfil' | '/modelos/$id' | '/modelos/'
+    | '/'
+    | '/auth'
+    | '/castings'
+    | '/precios'
+    | '/mi-perfil'
+    | '/modelos/$id'
+    | '/modelos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/precios' | '/mi-perfil' | '/modelos/$id' | '/modelos'
+  to:
+    | '/'
+    | '/auth'
+    | '/castings'
+    | '/precios'
+    | '/mi-perfil'
+    | '/modelos/$id'
+    | '/modelos'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/castings'
     | '/precios'
     | '/_authenticated/mi-perfil'
     | '/modelos/$id'
@@ -99,6 +122,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CastingsRoute: typeof CastingsRoute
   PreciosRoute: typeof PreciosRoute
   ModelosIdRoute: typeof ModelosIdRoute
   ModelosIndexRoute: typeof ModelosIndexRoute
@@ -125,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/castings': {
+      id: '/castings'
+      path: '/castings'
+      fullPath: '/castings'
+      preLoaderRoute: typeof CastingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/precios': {
@@ -173,6 +204,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CastingsRoute: CastingsRoute,
   PreciosRoute: PreciosRoute,
   ModelosIdRoute: ModelosIdRoute,
   ModelosIndexRoute: ModelosIndexRoute,

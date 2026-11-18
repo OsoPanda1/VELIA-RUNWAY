@@ -14,6 +14,77 @@ export type Database = {
   }
   public: {
     Tables: {
+      casting_applications: {
+        Row: {
+          casting_id: string
+          created_at: string
+          id: string
+          message: string | null
+          user_id: string
+        }
+        Insert: {
+          casting_id: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          user_id: string
+        }
+        Update: {
+          casting_id?: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "casting_applications_casting_id_fkey"
+            columns: ["casting_id"]
+            isOneToOne: false
+            referencedRelation: "castings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      castings: {
+        Row: {
+          city: string | null
+          company: string | null
+          created_at: string
+          deadline: string | null
+          description: string | null
+          id: string
+          owner_id: string
+          pay: string | null
+          requirements: string | null
+          title: string
+        }
+        Insert: {
+          city?: string | null
+          company?: string | null
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          owner_id: string
+          pay?: string | null
+          requirements?: string | null
+          title: string
+        }
+        Update: {
+          city?: string | null
+          company?: string | null
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          owner_id?: string
+          pay?: string | null
+          requirements?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       model_contacts: {
         Row: {
           email: string | null

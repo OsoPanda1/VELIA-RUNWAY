@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ModelCard } from "@/components/site/ModelCard";
-import { FREE_MODEL_SLOTS, LEVELS, MONTHLY_FEE_MXN, useModels } from "@/lib/models";
+import { FREE_AGENCY_SLOTS, FREE_MODEL_SLOTS, LEVELS, PLANS, useModels } from "@/lib/models";
 import hero from "@/assets/hero-model.jpg";
 import hostess from "@/assets/hostess.jpg";
 import shoot from "@/assets/photoshoot.jpg";
@@ -102,9 +102,9 @@ function Home() {
           ))}
         </div>
         <div className="glass mt-16 rounded-[2rem] p-10 text-center md:p-16">
-          <p className="text-sm uppercase tracking-[0.25em] text-muted-foreground">Membresía única</p>
-          <p className="mt-4 font-display text-7xl text-platinum-shine">${MONTHLY_FEE_MXN} <span className="text-2xl">MXN/mes</span></p>
-          <p className="mt-4 text-muted-foreground">Para modelos y agencias. Las primeras {FREE_MODEL_SLOTS} modelos, el primer mes gratis.</p>
+          <p className="text-sm uppercase tracking-[0.25em] text-muted-foreground">Membresía desde</p>
+          <p className="mt-4 font-display text-7xl text-platinum-shine">${PLANS.model.normal} <span className="text-2xl">MXN/mes</span></p>
+          <p className="mt-4 text-muted-foreground">Planes Normal y Premium para modelos y agencias. Primer mes gratis para las primeras {FREE_MODEL_SLOTS} modelos y {FREE_AGENCY_SLOTS} agencias.</p>
           <Button variant="cherry" size="xl" className="mt-8" asChild><Link to="/precios">Ver detalles</Link></Button>
         </div>
       </section>
