@@ -55,7 +55,7 @@ function ModelPage() {
           ))}
         </div>
         {m.video_url && urls?.[m.video_url] && (
-          <video src={urls[m.video_url]} controls className="glass mt-6 w-full rounded-3xl" />
+          <video src={urls[m.video_url] ?? undefined} controls className="glass mt-6 w-full rounded-3xl" />
         )}
       </div>
       <div className="fade-up">
