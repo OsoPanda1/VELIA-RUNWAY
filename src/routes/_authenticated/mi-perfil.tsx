@@ -29,7 +29,9 @@ function MyProfile() {
       return { uid, email: u.user.email ?? "", profile: p.data, model: m.data, contact: c.data };
     },
   });
-  if (isLoading) return <main className="min-h-screen" />;\n  if (error) return <main className="mx-auto max-w-xl px-4 pt-24 text-center"><h1 className="text-4xl text-platinum-shine">No pudimos cargar tu perfil</h1><p className="mt-4 text-muted-foreground">Comprueba tu conexión e inicia sesión de nuevo.</p><Button variant="cherry" className="mt-6" asChild><Link to="/auth">Volver a entrar</Link></Button></main>;\n  if (!data) return <main className="min-h-screen" />;
+  if (isLoading) return <main className="min-h-screen" />;
+  if (error) return <main className="mx-auto max-w-xl px-4 pt-24 text-center"><h1 className="text-4xl text-platinum-shine">No pudimos cargar tu perfil</h1><p className="mt-4 text-muted-foreground">Comprueba tu conexión e inicia sesión de nuevo.</p><Button variant="cherry" className="mt-6" asChild><Link to="/auth">Volver a entrar</Link></Button></main>;
+  if (!data) return <main className="min-h-screen" />;
   if (!data.profile) {
     return (
       <main className="mx-auto max-w-xl px-4 pt-20 text-center">
