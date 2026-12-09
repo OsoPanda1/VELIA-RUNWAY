@@ -80,7 +80,7 @@ function ModelEditor({ d }: { d: Me }) {
       toast.error(isImage ? "Cada imagen debe pesar 10 MB o menos." : "El video debe pesar 100 MB o menos.");
       return null;
     }
-    const safeName = file.name.replace(/[^\\w.-]/g, "").slice(-120) || "media";
+    const safeName = file.name.replace(/[^\w.-]/g, "").slice(-120) || "media";
     const path = `${d.uid}/${crypto.randomUUID()}-${safeName}`;
     const { error } = await supabase.storage.from("model-media").upload(path, file, { upsert: false, contentType: file.type });
     if (error) { toast.error("No se pudo subir el archivo."); return null; }
