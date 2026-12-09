@@ -209,7 +209,7 @@ function ModelEditor({ d }: { d: Me }) {
         </section>
 
         <section className="glass grid gap-4 rounded-[2rem] p-7 sm:grid-cols-2">
-          <h2 className="text-2xl sm:col-span-2">Contacto <span className="text-sm text-muted-foreground">(solo usuarios registrados lo ven)</span></h2>
+          <h2 className="text-2xl sm:col-span-2">Contacto <span className="text-sm text-muted-foreground">(solo cuentas de agencia/cliente autorizadas)</span></h2>
           <div><span className={label}>Correo</span><Input name="c_email" defaultValue={d.contact?.email ?? d.email} className={field} /></div>
           <div><span className={label}>Teléfono</span><Input name="c_phone" defaultValue={d.contact?.phone ?? ""} className={field} /></div>
           <div><span className={label}>WhatsApp</span><Input name="c_whatsapp" defaultValue={d.contact?.whatsapp ?? ""} className={field} /></div>
