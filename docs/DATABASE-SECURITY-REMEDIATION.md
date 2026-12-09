@@ -38,7 +38,33 @@ Removing the role selector from React is not authorization. The current own-prof
 
 Preferred target: client users may update profile presentation fields, but not `account_type`; role assignment occurs only in a trusted registration/onboarding flow or an administrative service-role operation. Review column-level grants and all profile update consumers before applying changes.
 
-A database trigger is an alternative only if column grants cannot enforce the invariant. The trigger must reject changes to `account_type` for authenticated end users while preserving a documented, audited administrative path. Test direct REST PATCH requests, not just the UI.
+A database trigger is an alternative only if column grants cannot enforce the invariant. One reviewable pattern is:
+
+```sql
+CREATE OR REPLACE FUNCTION public.prevent_client_account_type_change()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public
+AS $
+BEGIN
+  IF NEW.account_type IS DISTINCT FROM OLD.account_type
+     AND auth.role() = 'authenticated' THEN
+    RAISE EXCEPTION 'account_type cannot be changed by the client'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS prevent_client_account_type_change ON public.profiles;
+CREATE TRIGGER prevent_client_account_type_change
+  BEFORE UPDATE OF account_type ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_client_account_type_change();
+```
+
+Review this against the project's actual Supabase roles and registration flow before applying it. It intentionally blocks authenticated client changes while leaving the trusted service-role path available; administrative role changes should be explicit and audited. Test direct REST PATCH requests, not just the UI.
 
 ## P0. Storage object authorization
 
@@ -52,6 +78,29 @@ Target invariant:
 - MIME allowlisting and upload-size rules are enforced server-side, not only by browser validation.
 
 The application stores object paths in `public.models.photos` and `video_url`. The replacement policy must compare the requested object path to those published records, as well as match the first storage folder to the model's `user_id`. Confirm whether every stored value is a path or whether legacy absolute URLs exist before writing the final expression. Avoid relying only on a user-controlled folder name.
+
+Reviewable target policy pattern (adapt after confirming the path format and existing policies):
+
+```sql
+DROP POLICY IF EXISTS "media public read" ON storage.objects;
+CREATE POLICY "published model media or owner read"
+  ON storage.objects FOR SELECT TO anon, authenticated
+  USING (
+    bucket_id = 'model-media'
+    AND (
+      (storage.foldername(name))[1] = auth.uid()::text
+      OR EXISTS (
+        SELECT 1
+        FROM public.models m
+        WHERE m.user_id::text = (storage.foldername(name))[1]
+          AND m.published = true
+          AND (name = ANY(m.photos) OR name = m.video_url)
+      )
+    )
+  );
+```
+
+This is not safe to apply blindly if legacy `photos` or `video_url` values are absolute URLs instead of storage object names. Also check for other permissive SELECT policies: PostgreSQL ORs permissive policies together.
 
 The bucket currently has a 50 MiB file limit and no bucket-level MIME allowlist. A bucket-wide 10 MiB limit would break video uploads; if image and video limits must differ, implement server-side validation with an authenticated upload function or separate buckets rather than claiming the client-side checks are sufficient.
 
