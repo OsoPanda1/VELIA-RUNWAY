@@ -33,7 +33,7 @@ export const Route = createFileRoute("/castings")({
 });
 
 function Castings() {
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
   const search = Route.useSearch();
   const category = search.categoria ?? "casting";
   const queryClient = useQueryClient();
@@ -93,6 +93,7 @@ function Castings() {
 
   async function create(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     if (!user || me?.type !== "agency") {
       toast.error("Solo una cuenta de agencia o cliente habilitada puede publicar oportunidades.");
       return;
@@ -125,7 +126,7 @@ function Castings() {
       if (error) throw error;
       toast.success("Oportunidad publicada.");
       setOpen(false);
-      e.currentTarget.reset();
+      form.reset();
       await queryClient.invalidateQueries({ queryKey: ["castings"] });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No se pudo publicar la oportunidad.");
