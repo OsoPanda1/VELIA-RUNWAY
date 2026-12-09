@@ -17,14 +17,16 @@ function MyProfile() {
   const { data, isLoading } = useQuery({
     queryKey: ["me"],
     queryFn: async () => {
-      const { data: u, error: authError } = await supabase.auth.getUser();\n      if (authError || !u.user) throw new Error("Tu sesión expiró. Vuelve a iniciar sesión.");
+      const { data: u, error: authError } = await supabase.auth.getUser();
+      if (authError || !u.user) throw new Error("Tu sesión expiró. Vuelve a iniciar sesión.");
       const uid = u.user.id;
       const [p, m, c] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
         supabase.from("models").select("*").eq("user_id", uid).maybeSingle(),
         supabase.from("model_contacts").select("*").eq("user_id", uid).maybeSingle(),
       ]);
-      if (p.error || m.error || c.error) throw p.error ?? m.error ?? c.error;\n      return { uid, email: u.user.email ?? "", profile: p.data, model: m.data, contact: c.data };
+      if (p.error || m.error || c.error) throw p.error ?? m.error ?? c.error;
+      return { uid, email: u.user.email ?? "", profile: p.data, model: m.data, contact: c.data };
     },
   });
   if (isLoading || !data) return <main className="min-h-screen" />;
