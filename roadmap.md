@@ -1,4 +1,8 @@
 # Roadmap
+- [ ] Rediseño editorial de alta costura con nuevas fotografías y video
+- [ ] Diseñadores y desfiles con convocatorias por experiencia e intereses
+- [ ] Registro y perfiles de modelos y empresas; validación de acceso y postulaciones
+- [ ] Comprobación de recorridos reales y seguridad de convocatorias
 - [x] Castings: agencias publican, modelos se postulan
 - [x] Nuevos planes y precios
 - [ ] Cobro real de membresías (requiere plan Pro de Lovable o llaves propias de Stripe)

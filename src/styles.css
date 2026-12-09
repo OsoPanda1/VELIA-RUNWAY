@@ -78,10 +78,10 @@
 }
 
 :root {
-  --radius: 1rem;
-  --background: oklch(0.11 0.01 285);
+  --radius: 0.375rem;
+  --background: oklch(0.13 0.003 285);
   --foreground: oklch(0.96 0.01 300);
-  --card: oklch(0.16 0.015 285);
+  --card: oklch(0.18 0.003 285);
   --card-foreground: oklch(0.96 0.01 300);
   --popover: oklch(0.15 0.015 285);
   --popover-foreground: oklch(0.96 0.01 300);
@@ -115,7 +115,7 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.68 0.27 350);
 
-  --gradient-cherry: linear-gradient(135deg, oklch(0.6 0.24 18), oklch(0.68 0.27 350));
+  --gradient-cherry: linear-gradient(var(--primary), var(--primary));
   --gradient-electric: linear-gradient(135deg, oklch(0.68 0.27 350), oklch(0.65 0.22 255));
   --gradient-platinum: linear-gradient(120deg, oklch(0.98 0.01 80), oklch(0.82 0.015 260) 45%, oklch(0.97 0.012 300) 70%, oklch(0.78 0.02 250));
   --gradient-glass: linear-gradient(145deg, oklch(1 0 0 / 10%), oklch(1 0 0 / 2%));
@@ -137,13 +137,8 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-image:
-      radial-gradient(60rem 40rem at 85% -10%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 60%),
-      radial-gradient(50rem 35rem at -10% 30%, color-mix(in oklab, var(--electric) 18%, transparent), transparent 60%),
-      radial-gradient(40rem 30rem at 50% 110%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 60%);
-    background-attachment: fixed;
   }
-  h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
 }
 
 @utility text-platinum-shine {
@@ -152,7 +147,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shine 6s linear infinite;
+  
 }
 @utility text-cherry {
   background: var(--gradient-cherry);
@@ -177,3 +172,36 @@
 
 @keyframes shine { to { background-position: 200% center; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-paper-muted: var(--paper-muted);
+}
+:root {
+  --paper: oklch(0.97 0.003 260);
+  --ink: oklch(0.2 0.005 285);
+  --paper-muted: oklch(0.48 0.008 285);
+  --hero-shade: linear-gradient(90deg, oklch(0.08 0 0 / 62%), transparent 85%);
+}
+.site-nav { background: var(--background); border-bottom: 1px solid var(--border); }
+.editorial-hero { height: min(720px, 76svh); min-height: 480px; }
+.editorial-hero::after { content: ''; position: absolute; inset: 0; background: var(--hero-shade); pointer-events: none; }
+.editorial-hero img { object-position: center; }
+.editorial-section { max-width: 1200px; margin-inline: auto; padding: 80px 32px; }
+.editorial-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0; font-weight: 500; }
+.editorial-title { font-size: 52px; line-height: 1.08; }
+.editorial-rule { border-bottom: 1px solid var(--border); }
+.paper-band { background: var(--paper); color: var(--ink); }
+.paper-band .text-muted-foreground { color: var(--paper-muted); }
+.paper-band .editorial-rule { border-color: color-mix(in oklab, var(--ink) 18%, transparent); }
+.glass { border-radius: 6px; }
+@media (max-width: 767px) {
+ .editorial-section { padding: 52px 20px; }
+ .editorial-title { font-size: 38px; }
+ .editorial-hero { height: 70svh; min-height: 490px; }
+ .editorial-hero img { object-position: 63% center; }
+}
+@media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

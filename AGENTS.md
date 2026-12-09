@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep one root auth-state subscription and share its state through context; competing subscriptions can leave session UI inconsistent.
+- Use Cloud RLS and validation triggers as the authority for casting eligibility and ownership; client filters are discovery aids, not permission boundaries.
+- Reuse one opportunities view for castings, designers and runway routes with category-specific defaults; shared rules must stay consistent.
+- Editorial imagery must remain separate from real model records and job listings; generated visuals must never imply a real hiring offer.

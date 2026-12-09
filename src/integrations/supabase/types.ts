@@ -22,6 +22,7 @@ export type Database = {
           message: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           casting_id: string
           created_at?: string
@@ -46,41 +47,87 @@ export type Database = {
           },
         ]
       }
+      casting_reports: {
+        Row: {
+          casting_id: string
+          created_at: string
+          id: string
+          reason: string
+          reporter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          casting_id: string
+          created_at?: string
+          id?: string
+          reason: string
+          reporter_id: string
+        }
+        Update: {
+          casting_id?: string
+          created_at?: string
+          id?: string
+          reason?: string
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "casting_reports_casting_id_fkey"
+            columns: ["casting_id"]
+            isOneToOne: false
+            referencedRelation: "castings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       castings: {
         Row: {
+          category: string
           city: string | null
+          closed: boolean
           company: string | null
           created_at: string
           deadline: string | null
           description: string | null
           id: string
+          interests: string[]
           owner_id: string
           pay: string | null
           requirements: string | null
+          target_levels: Database["public"]["Enums"]["model_level"][]
           title: string
         }
+        ComputedFields: never
         Insert: {
+          category?: string
           city?: string | null
+          closed?: boolean
           company?: string | null
           created_at?: string
           deadline?: string | null
           description?: string | null
           id?: string
+          interests?: string[]
           owner_id: string
           pay?: string | null
           requirements?: string | null
+          target_levels?: Database["public"]["Enums"]["model_level"][]
           title: string
         }
         Update: {
+          category?: string
           city?: string | null
+          closed?: boolean
           company?: string | null
           created_at?: string
           deadline?: string | null
           description?: string | null
           id?: string
+          interests?: string[]
           owner_id?: string
           pay?: string | null
           requirements?: string | null
+          target_levels?: Database["public"]["Enums"]["model_level"][]
           title?: string
         }
         Relationships: []
@@ -94,6 +141,7 @@ export type Database = {
           user_id: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           email?: string | null
           instagram?: string | null
@@ -134,6 +182,7 @@ export type Database = {
           user_id: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           bio?: string | null
@@ -180,22 +229,35 @@ export type Database = {
       }
       profiles: {
         Row: {
+          about: string | null
           account_type: string
+          city: string | null
+          company_name: string | null
           created_at: string
           full_name: string | null
           id: string
+          website: string | null
         }
+        ComputedFields: never
         Insert: {
+          about?: string | null
           account_type?: string
+          city?: string | null
+          company_name?: string | null
           created_at?: string
           full_name?: string | null
           id: string
+          website?: string | null
         }
         Update: {
+          about?: string | null
           account_type?: string
+          city?: string | null
+          company_name?: string | null
           created_at?: string
           full_name?: string | null
           id?: string
+          website?: string | null
         }
         Relationships: []
       }
