@@ -11,9 +11,9 @@ import { useAuth } from "@/hooks/use-auth";
 export const Route = createFileRoute("/castings")({
   head: () => ({
     meta: [
-      { title: "Castings — Lumière" },
+      { title: "Castings — VELIA RUNWAY" },
       { name: "description", content: "Castings y vacantes para edecanes, hostess, comerciales y sesiones de fotos en México." },
-      { property: "og:title", content: "Castings abiertos — Lumière" },
+      { property: "og:title", content: "Castings abiertos — VELIA RUNWAY" },
       { property: "og:description", content: "Agencias y marcas publican castings; las modelos se postulan directo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
