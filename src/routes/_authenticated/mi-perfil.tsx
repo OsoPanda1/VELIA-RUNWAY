@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/mi-perfil")({
 });
 
 function MyProfile() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ["me"],
     queryFn: async () => {
       const { data: u, error: authError } = await supabase.auth.getUser();
@@ -29,7 +29,7 @@ function MyProfile() {
       return { uid, email: u.user.email ?? "", profile: p.data, model: m.data, contact: c.data };
     },
   });
-  if (isLoading || !data) return <main className="min-h-screen" />;
+  if (isLoading) return <main className="min-h-screen" />;\n  if (error) return <main className="mx-auto max-w-xl px-4 pt-24 text-center"><h1 className="text-4xl text-platinum-shine">No pudimos cargar tu perfil</h1><p className="mt-4 text-muted-foreground">Comprueba tu conexión e inicia sesión de nuevo.</p><Button variant="cherry" className="mt-6" asChild><Link to="/auth">Volver a entrar</Link></Button></main>;\n  if (!data) return <main className="min-h-screen" />;
   if (!data.profile) {
     return (
       <main className="mx-auto max-w-xl px-4 pt-20 text-center">
@@ -99,7 +99,7 @@ function ModelEditor({ d }: { d: Me }) {
     setVideo(null);
   }
 
-  async function addPhotos(files: FileList | null) {
+  async function addPhotos(files: FileList | File[] | null) {
     if (!files) return;
     const room = 4 - photos.length;
     if (room <= 0) { toast.error("Máximo 4 fotos."); return; }
@@ -160,7 +160,7 @@ function ModelEditor({ d }: { d: Me }) {
             {photos.length < 4 && (
               <label className="grid aspect-[3/4] cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-border text-sm text-muted-foreground hover:border-accent">
                 + Agregar foto
-                <input type="file" accept="image/*" multiple hidden onChange={(e) => addPhotos(e.target.files)} />
+                <input type="file" accept="image/*" multiple hidden onChange={(e) => { const files = e.currentTarget.files ? Array.from(e.currentTarget.files) : []; void addPhotos(files); e.currentTarget.value = ""; }} />
               </label>
             )}
           </div>
@@ -170,7 +170,7 @@ function ModelEditor({ d }: { d: Me }) {
             {video && <button type="button" onClick={() => void removeVideo()} disabled={busy} className="mb-3 ml-3 text-sm text-muted-foreground underline">Eliminar video</button>}
             <label className="inline-flex cursor-pointer rounded-full glass px-5 py-2 text-sm">
               {video ? "Reemplazar video" : "Subir video"}
-              <input type="file" accept="video/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setBusy(true); const p = await upload(f); setBusy(false); if (p) { if (video) setPendingDelete((current) => current.includes(video) ? current : [...current, video]); setVideo(p); } e.currentTarget.value = ""; }} />
+              <input type="file" accept="video/*" hidden onChange={async (e) => { const input = e.currentTarget; const file = input.files?.[0]; if (!file) return; setBusy(true); const p = await upload(file); setBusy(false); if (p) { if (video) setPendingDelete((current) => current.includes(video) ? current : [...current, video]); setVideo(p); } input.value = ""; }} />
             </label>
           </div>
         </section>
