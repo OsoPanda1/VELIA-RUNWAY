@@ -31,10 +31,23 @@ function ModelPage() {
     },
   });
   const { data: urls } = useMediaUrls([...(m?.photos ?? []), m?.video_url]);
-  const { data: contact } = useQuery({
-    queryKey: ["contact", m?.user_id],
-    enabled: !!user && !!m,
-    queryFn: async () => (await supabase.from("model_contacts").select("*").eq("user_id", m!.user_id).maybeSingle()).data,
+  const { data: accountType, error: accountTypeError } = useQuery({
+    queryKey: ["contact-access", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("account_type").eq("id", user!.id).maybeSingle();
+      if (error) throw error;
+      return data?.account_type ?? null;
+    },
+  });
+  const { data: contact, isLoading: contactLoading, error: contactError } = useQuery({
+    queryKey: ["contact", m?.user_id, user?.id],
+    enabled: !!user && accountType === "agency" && !!m,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("model_contacts").select("*").eq("user_id", m!.user_id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
   });
 
   if (isLoading) return <main className="min-h-screen" />;
@@ -78,19 +91,23 @@ function ModelPage() {
         </div>
         <div className="glass mt-4 rounded-3xl p-7">
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Contacto</p>
-          {user ? (
-            contact ? (
+          {user && accountType === "agency" && !accountTypeError ? (
+            contactLoading ? <p className="mt-3 text-muted-foreground">Consultando datos de contacto…</p> : contactError ? (
+              <p role="alert" className="mt-3 text-sm text-muted-foreground">No fue posible cargar los datos de contacto. Inténtalo más tarde.</p>
+            ) : contact ? (
               <ul className="mt-3 space-y-1">
-                {contact.email && <li>✉ {contact.email}</li>}
-                {contact.phone && <li>☎ {contact.phone}</li>}
+                {contact.email && <li>Correo: {contact.email}</li>}
+                {contact.phone && <li>Teléfono: {contact.phone}</li>}
                 {contact.whatsapp && <li>WhatsApp: {contact.whatsapp}</li>}
                 {contact.instagram && <li>Instagram: {contact.instagram}</li>}
               </ul>
             ) : <p className="mt-3 text-muted-foreground">Esta modelo aún no agrega datos de contacto.</p>
+          ) : user ? (
+            <p className="mt-3 text-sm text-muted-foreground">Los datos de contacto están reservados para cuentas de agencia o cliente. Si tu cuenta es de modelo, puedes gestionar tu propio portafolio.</p>
           ) : (
             <div className="mt-3">
-              <p className="text-muted-foreground blur-sm select-none">contacto@correo.com · 55 0000 0000</p>
-              <Button variant="cherry" className="mt-4" asChild><Link to="/auth" search={{ tipo: "agency" }}>Regístrate para ver el contacto</Link></Button>
+              <p className="text-muted-foreground blur-sm select-none">Datos de contacto reservados</p>
+              <Button variant="cherry" className="mt-4" asChild><Link to="/auth" search={{ tipo: "agency" }}>Registrarte como agencia o cliente</Link></Button>
             </div>
           )}
         </div>
