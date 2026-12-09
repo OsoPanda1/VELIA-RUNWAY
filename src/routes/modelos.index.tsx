@@ -8,9 +8,9 @@ export const Route = createFileRoute("/modelos/")({
   }),
   head: () => ({
     meta: [
-      { title: "Modelos — Lumière" },
+      { title: "Modelos — VELIA RUNWAY" },
       { name: "description", content: "Directorio de modelos independientes por nivel y especialidad." },
-      { property: "og:title", content: "Directorio de modelos — Lumière" },
+      { property: "og:title", content: "Directorio de modelos — VELIA RUNWAY" },
       { property: "og:description", content: "Edecanes, hostess, imagen de marca, comerciales y fotografía." },
     ],
   }),
