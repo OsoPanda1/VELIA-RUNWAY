@@ -65,7 +65,7 @@ function ModelEditor({ d }: { d: Me }) {
   const [video, setVideo] = useState<string | null>(m?.video_url ?? null);
   const [specs, setSpecs] = useState<string[]>(m?.specialties ?? []);
   const [level, setLevel] = useState<ModelLevel>(m?.level ?? "principiante");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const [pendingDelete, setPendingDelete] = useState<string[]>([]);
   const { data: urls } = useMediaUrls([...photos, video]);
 
   async function upload(file: File) {
@@ -87,20 +87,14 @@ function ModelEditor({ d }: { d: Me }) {
     return path;
   }
 
-  async function removePhoto(path: string) {
-    setBusy(true);
-    const { error } = await supabase.storage.from("model-media").remove([path]);
-    setBusy(false);
-    if (error) { toast.error("No se pudo eliminar la imagen del almacenamiento."); return; }
+  function removePhoto(path: string) {
     setPhotos((current) => current.filter((item) => item !== path));
+    setPendingDelete((current) => current.includes(path) ? current : [...current, path]);
   }
 
-  async function removeVideo() {
+  function removeVideo() {
     if (!video) return;
-    setBusy(true);
-    const { error } = await supabase.storage.from("model-media").remove([video]);
-    setBusy(false);
-    if (error) { toast.error("No se pudo eliminar el video del almacenamiento."); return; }
+    setPendingDelete((current) => current.includes(video) ? current : [...current, video]);
     setVideo(null);
   }
 
@@ -134,9 +128,14 @@ function ModelEditor({ d }: { d: Me }) {
       user_id: d.uid, email: s("c_email"), phone: s("c_phone"), whatsapp: s("c_whatsapp"), instagram: s("c_instagram"),
     });
     setBusy(false);
-    if (r1.error || r2.error) { toast.error("No se pudo guardar."); return; }
+    if (r1.error || r2.error) { toast.error("No se pudo guardar el perfil y sus datos de contacto. Inténtalo de nuevo."); return; }
+    if (pendingDelete.length > 0) {
+      const { error: cleanupError } = await supabase.storage.from("model-media").remove(pendingDelete);
+      if (cleanupError) toast.warning("El perfil se guardó, pero algunos archivos antiguos no pudieron limpiarse.");
+      else setPendingDelete([]);
+    }
     toast.success(photos.length > 0 ? "Portafolio guardado y publicado." : "Borrador guardado. Añade al menos una foto para publicar tu portafolio.");
-    qc.invalidateQueries();
+    await qc.invalidateQueries();
   }
 
   const label = "mb-1.5 block text-xs uppercase tracking-[0.2em] text-muted-foreground";
@@ -170,7 +169,7 @@ function ModelEditor({ d }: { d: Me }) {
             {video && <button type="button" onClick={() => void removeVideo()} disabled={busy} className="mb-3 ml-3 text-sm text-muted-foreground underline">Eliminar video</button>}
             <label className="inline-flex cursor-pointer rounded-full glass px-5 py-2 text-sm">
               {video ? "Reemplazar video" : "Subir video"}
-              <input type="file" accept="video/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setBusy(true); const p = await upload(f); setBusy(false); if (p) setVideo(p); }} />
+              <input type="file" accept="video/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setBusy(true); const p = await upload(f); setBusy(false); if (p) { if (video) setPendingDelete((current) => current.includes(video) ? current : [...current, video]); setVideo(p); } e.currentTarget.value = ""; }} />
             </label>
           </div>
         </section>
