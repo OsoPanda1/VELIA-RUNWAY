@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ModelCard } from "@/components/site/ModelCard";\nimport { Button } from "@/components/ui/button";\nimport { useShortlist } from "@/lib/shortlist";
+import { ModelCard } from "@/components/site/ModelCard";
+import { Button } from "@/components/ui/button";
+import { useShortlist } from "@/lib/shortlist";
 import { LEVELS, useModels, type ModelLevel } from "@/lib/models";
 
 export const Route = createFileRoute("/modelos/")({
@@ -19,7 +21,8 @@ export const Route = createFileRoute("/modelos/")({
 
 function Directory() {
   const { nivel } = Route.useSearch();
-  const { data, isLoading } = useModels(nivel);\n  const shortlist = useShortlist();
+  const { data, isLoading } = useModels(nivel);
+  const shortlist = useShortlist();
   const chip = "rounded-full px-5 py-2 text-sm transition-all";
   return (
     <main className="mx-auto max-w-6xl px-4 pt-16">
