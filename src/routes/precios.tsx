@@ -5,9 +5,9 @@ import { FREE_AGENCY_SLOTS, FREE_MODEL_SLOTS, PLANS } from "@/lib/models";
 export const Route = createFileRoute("/precios")({
   head: () => ({
     meta: [
-      { title: "Membresía — Lumière" },
+      { title: "Membresía — VELIA RUNWAY" },
       { name: "description", content: `Planes para modelos desde $${PLANS.model.normal} MXN y agencias desde $${PLANS.agency.normal} MXN al mes.` },
-      { property: "og:title", content: "Membresía Lumière" },
+      { property: "og:title", content: "Membresía VELIA RUNWAY" },
       { property: "og:description", content: "Planes Normal y Premium para modelos y agencias." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
