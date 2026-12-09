@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { LEVELS, SPECIALTIES, useMediaUrls, type ModelLevel } from "@/lib/models";
+import { validateProfileNumbers } from "@/lib/profile-validation";
 
 export const Route = createFileRoute("/_authenticated/mi-perfil")({
   head: () => ({ meta: [{ title: "Mi perfil — VELIA RUNWAY" }, { name: "description", content: "Administra tu perfil en VELIA RUNWAY." }, { property: "og:title", content: "Mi perfil — VELIA RUNWAY" }, { property: "og:description", content: "Administra tu portafolio." }] }),
@@ -122,16 +123,9 @@ function ModelEditor({ d }: { d: Me }) {
     const age = n("age");
     const heightCm = n("height_cm");
     const rateFrom = n("rate_from");
-    if (age !== null && (!Number.isInteger(age) || age < 16 || age > 100)) {
-      toast.error("La edad debe ser un número entero entre 16 y 100.");
-      return;
-    }
-    if (heightCm !== null && (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 230)) {
-      toast.error("La estatura debe estar entre 100 y 230 cm.");
-      return;
-    }
-    if (rateFrom !== null && (!Number.isFinite(rateFrom) || rateFrom < 0)) {
-      toast.error("La tarifa debe ser un importe válido igual o mayor que cero.");
+    const numericValidationError = validateProfileNumbers({ age, heightCm, rateFrom });
+    if (numericValidationError) {
+      toast.error(numericValidationError);
       return;
     }
     if (specs.length > SPECIALTIES.length) {
