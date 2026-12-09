@@ -32,7 +32,7 @@ export function SiteHeader() {
           <Link to="/modelos" search={{ nivel: undefined }} className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>Talento</Link>
           <Link to="/castings" search={{ categoria: "casting" }} className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>Castings</Link>
           <Link to="/castings" search={{ categoria: "diseno" }} className="transition-colors hover:text-foreground">Diseñadores</Link>
-          <Link to="/castings" search={{ categoria: "desfile" }} className="transition-colors hover:text-foreground">Desfiles</Link>
+          <Link to="/desfiles" className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>Desfiles</Link>
           <Link to="/precios" className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>Planes</Link>
           {user && <Link to="/mi-perfil" className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>Mi perfil</Link>}
         </div>
@@ -50,7 +50,7 @@ export function SiteHeader() {
           <Link to="/modelos" search={{ nivel: undefined }} className="hover:text-foreground">Talento</Link>
           <Link to="/castings" search={{ categoria: "casting" }} className="hover:text-foreground">Castings</Link>
           <Link to="/castings" search={{ categoria: "diseno" }} className="hover:text-foreground">Diseñadores</Link>
-          <Link to="/castings" search={{ categoria: "desfile" }} className="hover:text-foreground">Desfiles</Link>
+          <Link to="/desfiles" className="hover:text-foreground">Desfiles</Link>
           <Link to="/precios" className="hover:text-foreground">Planes</Link>
         </div>
       </nav>
