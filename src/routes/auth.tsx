@@ -13,9 +13,9 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Entrar o registrarse — Lumière" },
-      { name: "description", content: "Crea tu cuenta de modelo o agencia en Lumière." },
-      { property: "og:title", content: "Únete a Lumière" },
+      { title: "Entrar o registrarse — VELIA RUNWAY" },
+      { name: "description", content: "Crea tu cuenta de modelo o agencia en VELIA RUNWAY." },
+      { property: "og:title", content: "Únete a VELIA RUNWAY" },
       { property: "og:description", content: "Regístrate como modelo o como agencia." },
     ],
   }),
