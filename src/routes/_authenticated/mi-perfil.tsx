@@ -69,10 +69,39 @@ function ModelEditor({ d }: { d: Me }) {
   const { data: urls } = useMediaUrls([...photos, video]);
 
   async function upload(file: File) {
-    const path = `${d.uid}/${crypto.randomUUID()}-${file.name.replace(/[^\w.]/g, "")}`;
-    const { error } = await supabase.storage.from("model-media").upload(path, file);
+    const isImage = file.type.startsWith("image/");
+    const isVideo = file.type.startsWith("video/");
+    if (!isImage && !isVideo) {
+      toast.error("Solo se permiten imágenes y videos.");
+      return null;
+    }
+    const maxBytes = isImage ? 10 * 1024 * 1024 : 100 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      toast.error(isImage ? "Cada imagen debe pesar 10 MB o menos." : "El video debe pesar 100 MB o menos.");
+      return null;
+    }
+    const safeName = file.name.replace(/[^\\w.-]/g, "").slice(-120) || "media";
+    const path = `${d.uid}/${crypto.randomUUID()}-${safeName}`;
+    const { error } = await supabase.storage.from("model-media").upload(path, file, { upsert: false, contentType: file.type });
     if (error) { toast.error("No se pudo subir el archivo."); return null; }
     return path;
+  }
+
+  async function removePhoto(path: string) {
+    setBusy(true);
+    const { error } = await supabase.storage.from("model-media").remove([path]);
+    setBusy(false);
+    if (error) { toast.error("No se pudo eliminar la imagen del almacenamiento."); return; }
+    setPhotos((current) => current.filter((item) => item !== path));
+  }
+
+  async function removeVideo() {
+    if (!video) return;
+    setBusy(true);
+    const { error } = await supabase.storage.from("model-media").remove([video]);
+    setBusy(false);
+    if (error) { toast.error("No se pudo eliminar el video del almacenamiento."); return; }
+    setVideo(null);
   }
 
   async function addPhotos(files: FileList | null) {
@@ -98,7 +127,7 @@ function ModelEditor({ d }: { d: Me }) {
       user_id: d.uid, stage_name: name, city: s("city"), age: n("age"), height_cm: n("height_cm"),
       level, specialties: specs, style: s("style"), seeking: s("seeking"), bio: s("bio"),
       experience: s("experience"), rate_from: n("rate_from"), rate_notes: s("rate_notes"),
-      photos, video_url: video, published: true, updated_at: new Date().toISOString(),
+      photos, video_url: video, published: photos.length > 0, updated_at: new Date().toISOString(),
     };
     const r1 = await supabase.from("models").upsert(row, { onConflict: "user_id" });
     const r2 = await supabase.from("model_contacts").upsert({
@@ -106,7 +135,7 @@ function ModelEditor({ d }: { d: Me }) {
     });
     setBusy(false);
     if (r1.error || r2.error) { toast.error("No se pudo guardar."); return; }
-    toast.success("¡Perfil publicado!");
+    toast.success(photos.length > 0 ? "Portafolio guardado y publicado." : "Borrador guardado. Añade al menos una foto para publicar tu portafolio.");
     qc.invalidateQueries();
   }
 
@@ -125,7 +154,7 @@ function ModelEditor({ d }: { d: Me }) {
             {photos.map((p) => (
               <div key={p} className="relative overflow-hidden rounded-2xl">
                 {urls?.[p] ? <img src={urls[p]} alt="" className="aspect-[3/4] w-full object-cover" /> : <div className="aspect-[3/4] bg-muted" />}
-                <button type="button" onClick={() => setPhotos((x) => x.filter((y) => y !== p))} className="glass absolute right-2 top-2 rounded-full px-2.5 py-0.5 text-xs">Quitar</button>
+                <button type="button" onClick={() => void removePhoto(p)} disabled={busy} className="glass absolute right-2 top-2 rounded-full px-2.5 py-0.5 text-xs">Quitar</button>
               </div>
             ))}
             {photos.length < 4 && (
@@ -138,6 +167,7 @@ function ModelEditor({ d }: { d: Me }) {
           <h2 className="mt-8 text-2xl">Video</h2>
           <div className="mt-4">
             {video && urls?.[video] && <video src={urls[video]} controls className="mb-3 max-h-72 rounded-2xl" />}
+            {video && <button type="button" onClick={() => void removeVideo()} disabled={busy} className="mb-3 ml-3 text-sm text-muted-foreground underline">Eliminar video</button>}
             <label className="inline-flex cursor-pointer rounded-full glass px-5 py-2 text-sm">
               {video ? "Reemplazar video" : "Subir video"}
               <input type="file" accept="video/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setBusy(true); const p = await upload(f); setBusy(false); if (p) setVideo(p); }} />
@@ -183,7 +213,7 @@ function ModelEditor({ d }: { d: Me }) {
           <div><span className={label}>WhatsApp</span><Input name="c_whatsapp" defaultValue={d.contact?.whatsapp ?? ""} className={field} /></div>
           <div><span className={label}>Instagram</span><Input name="c_instagram" defaultValue={d.contact?.instagram ?? ""} className={field} /></div>
         </section>
-        <Button variant="cherry" size="xl" className="w-full" disabled={busy}>{busy ? "Guardando…" : "Publicar perfil"}</Button>
+        <Button variant="cherry" size="xl" className="w-full" disabled={busy}>{busy ? "Guardando…" : photos.length ? "Guardar y publicar perfil" : "Guardar borrador"}</Button>
       </form>
     </main>
   );
