@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LEVELS, SPECIALTIES, useMediaUrls, type ModelLevel } from "@/lib/models";
 
 export const Route = createFileRoute("/_authenticated/mi-perfil")({
-  head: () => ({ meta: [{ title: "Mi perfil — Lumière" }, { name: "description", content: "Administra tu perfil en Lumière." }, { property: "og:title", content: "Mi perfil — Lumière" }, { property: "og:description", content: "Administra tu portafolio." }] }),
+  head: () => ({ meta: [{ title: "Mi perfil — VELIA RUNWAY" }, { name: "description", content: "Administra tu perfil en VELIA RUNWAY." }, { property: "og:title", content: "Mi perfil — VELIA RUNWAY" }, { property: "og:description", content: "Administra tu portafolio." }] }),
   component: MyProfile,
 });
 
