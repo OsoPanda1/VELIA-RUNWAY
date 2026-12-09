@@ -14,7 +14,7 @@ This document distinguishes code implemented in the hardening branch from requir
 - Added a browser-local shortlist and CSV export. It is intentionally not described as a server-shared booking system.
 - Added a payment-status disclaimer because no payment provider is currently integrated.
 - Removed the tracked local `.env` file and added an ignored environment template.
-- Added unit tests and a GitHub Actions quality workflow; execution has not completed because the runner failed before any job steps started.
+- Added unit tests and a GitHub Actions quality workflow. The workflow now builds first so TanStack Router can generate `src/routeTree.gen.ts` before route tests. Execution remains unverified because GitHub reports `runner_id: 0`, no runner name and `steps: []` before any command starts.
 
 ## P0 — Required database hardening before production
 
@@ -31,7 +31,8 @@ These changes must be made through Lovable's schema workflow because this reposi
 - Verify Supabase email-confirmation, password-reset and OAuth settings in the actual deployed environment. Google sign-in must not be considered active until its provider and redirect URLs are confirmed.
 - Integrate and test a payment provider before charging, activating paid memberships or presenting subscription entitlements as enforced.
 - Define an operational moderation/report-review process before using words such as “verified agency” or “verified casting”.
-- Run the full test suite, lint and production build in a working runner, then run authenticated and anonymous smoke tests against a staging deployment.
+- Restore GitHub Actions hosted-runner availability for this repository (recent jobs terminate before runner allocation; no application logs are produced). Then run the production build, full test suite and lint in CI, and perform authenticated/anonymous smoke tests against staging.
+- Confirm the production hosting target. The editorial image/video JSON files currently point to Lovable's `/__l5e/assets-v1/...` asset endpoint; that endpoint must be available in the chosen production host, or those assets must be copied to a supported public/static asset store before deploying elsewhere.
 
 ## P2 — Proposal features not represented as complete
 
@@ -42,4 +43,4 @@ These changes must be made through Lovable's schema workflow because this reposi
 
 ## Release decision
 
-**Do not mark this branch production-ready until the P0 database policies are applied and tested, and the CI build/test/lint jobs complete successfully.** The Lovable workspace currently reports that it is out of credits, so its agent cannot perform schema changes or deployment from this session.
+**Do not mark this branch production-ready until the P0 database policies are applied and tested, and the CI build/test/lint jobs complete successfully.** The Lovable workspace is on the free plan and its credit-usage endpoint returns HTTP 402 for build usage. The Gateway Cloud Execution quote also reports zero covered minutes and zero balance, so a separate local/remote test runner is not currently available through those services.
