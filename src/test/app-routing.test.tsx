@@ -9,7 +9,7 @@ import { routeTree } from "@/routeTree.gen";
 describe("App routing", () => {
   const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-  it.each(["/", "/auth", "/castings", "/modelos", "/precios", "/mi-perfil"])(
+  it.each(["/", "/auth", "/castings", "/desfiles", "/modelos", "/precios", "/mi-perfil"])(
     "matches a registered page for %s instead of falling back to not found",
     (path) => {
       const matches = router.matchRoutes(path);
