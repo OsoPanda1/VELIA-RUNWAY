@@ -17,26 +17,32 @@ function MyProfile() {
   const { data, isLoading } = useQuery({
     queryKey: ["me"],
     queryFn: async () => {
-      const { data: u } = await supabase.auth.getUser();
-      const uid = u.user!.id;
+      const { data: u, error: authError } = await supabase.auth.getUser();\n      if (authError || !u.user) throw new Error("Tu sesión expiró. Vuelve a iniciar sesión.");
+      const uid = u.user.id;
       const [p, m, c] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
         supabase.from("models").select("*").eq("user_id", uid).maybeSingle(),
         supabase.from("model_contacts").select("*").eq("user_id", uid).maybeSingle(),
       ]);
-      return { uid, email: u.user!.email ?? "", profile: p.data, model: m.data, contact: c.data };
+      if (p.error || m.error || c.error) throw p.error ?? m.error ?? c.error;\n      return { uid, email: u.user.email ?? "", profile: p.data, model: m.data, contact: c.data };
     },
   });
   if (isLoading || !data) return <main className="min-h-screen" />;
-  if (data.profile?.account_type !== "model") {
+  if (!data.profile) {
     return (
       <main className="mx-auto max-w-xl px-4 pt-20 text-center">
-        <h1 className="text-5xl text-platinum-shine">Hola{data.profile?.full_name ? `, ${data.profile.full_name}` : ""}</h1>
-        <p className="mt-4 text-muted-foreground">Tu cuenta de agencia ya puede ver los datos de contacto de las modelos.</p>
+        <h1 className="text-4xl text-platinum-shine">No pudimos cargar tu perfil</h1>
+        <p className="mt-4 text-muted-foreground">La cuenta está autenticada, pero no encontramos un registro de perfil. Cierra sesión y vuelve a entrar; si el problema continúa, contacta soporte.</p>
+      </main>
+    );
+  }
+  if (data.profile.account_type !== "model") {
+    return (
+      <main className="mx-auto max-w-xl px-4 pt-20 text-center">
+        <h1 className="text-5xl text-platinum-shine">Hola{data.profile.full_name ? `, ${data.profile.full_name}` : ""}</h1>
+        <p className="mt-4 text-muted-foreground">Tu cuenta profesional puede explorar modelos y administrar las oportunidades que haya publicado. El tipo de cuenta no se puede cambiar desde esta pantalla.</p>
         <Button variant="cherry" size="xl" className="mt-8" asChild><Link to="/modelos" search={{ nivel: undefined }}>Explorar modelos</Link></Button>
-        <button className="mt-6 block w-full text-xs text-muted-foreground underline" onClick={async () => { await supabase.from("profiles").update({ account_type: "model" }).eq("id", data.uid); location.reload(); }}>
-          ¿Eres modelo? Cambiar a cuenta de modelo
-        </button>
+        <Button variant="glass" size="xl" className="mt-4 w-full" asChild><Link to="/castings" search={{ categoria: "casting" }}>Administrar oportunidades</Link></Button>
       </main>
     );
   }
