@@ -78,9 +78,9 @@ function ModelEditor({ d }: { d: Me }) {
       toast.error("Solo se permiten imágenes y videos.");
       return null;
     }
-    const maxBytes = isImage ? 10 * 1024 * 1024 : 100 * 1024 * 1024;
+    const maxBytes = isImage ? 10 * 1024 * 1024 : 50 * 1024 * 1024;
     if (file.size > maxBytes) {
-      toast.error(isImage ? "Cada imagen debe pesar 10 MB o menos." : "El video debe pesar 100 MB o menos.");
+      toast.error(isImage ? "Cada imagen debe pesar 10 MB o menos." : "El video debe pesar 50 MB o menos.");
       return null;
     }
     const safeName = file.name.replace(/[^\w.-]/g, "").slice(-120) || "media";
