@@ -4,16 +4,16 @@ import type { ModelRow } from "@/lib/models";
 export type ShortlistEntry = Pick<ModelRow, "id" | "stage_name" | "city" | "level" | "rate_from" | "specialties">;
 
 const STORAGE_KEY = "velia-runway-shortlist-v1";
-const CHANGE_EVENT = "velia-runway-shortlist-change";
+const CHANGE_EVENT = "velia-runway-shortlist-change";\nlet inMemoryEntries: ShortlistEntry[] = [];
 
 function readEntries(): ShortlistEntry[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return inMemoryEntries;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is ShortlistEntry =>
+    const entries = parsed.filter((item): item is ShortlistEntry =>
       !!item && typeof item === "object" &&
       typeof item.id === "string" &&
       typeof item.stage_name === "string" &&
