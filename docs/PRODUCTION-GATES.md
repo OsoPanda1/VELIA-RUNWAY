@@ -14,7 +14,7 @@ This document distinguishes code implemented in the hardening branch from requir
 - Added a browser-local shortlist and CSV export. It is intentionally not described as a server-shared booking system.
 - Added a payment-status disclaimer because no payment provider is currently integrated.
 - Removed the tracked local `.env` file and added an ignored environment template.
-- Added unit tests and a GitHub Actions quality workflow. The workflow now builds first so TanStack Router can generate `src/routeTree.gen.ts` before route tests. Execution remains unverified because GitHub reports `runner_id: 0`, no runner name and `steps: []` before any command starts.
+- Added unit tests for opportunity policy helpers, route registration and profile numeric validation. Profile saves now validate age, height and rates through a pure tested helper, and report a partial-save failure accurately when the model row persists but contact data fails. The GitHub Actions quality workflow builds first so TanStack Router can generate `src/routeTree.gen.ts` before route tests. The latest run is queued; successful execution is not yet confirmed.
 
 ## P0 — Required database hardening before production
 
