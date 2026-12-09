@@ -72,8 +72,8 @@ function ModelEditor({ d }: { d: Me }) {
   const { data: urls } = useMediaUrls([...photos, video]);
 
   async function upload(file: File) {
-    const isImage = file.type.startsWith("image/");
-    const isVideo = file.type.startsWith("video/");
+    const isImage = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"].includes(file.type);
+    const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(file.type);
     if (!isImage && !isVideo) {
       toast.error("Solo se permiten imágenes y videos.");
       return null;
