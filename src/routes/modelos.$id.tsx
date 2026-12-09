@@ -9,10 +9,10 @@ import { levelLabel, useMediaUrls } from "@/lib/models";
 export const Route = createFileRoute("/modelos/$id")({
   head: () => ({
     meta: [
-      { title: "Perfil de modelo — Lumière" },
+      { title: "Perfil de modelo — VELIA RUNWAY" },
       { name: "description", content: "Portafolio, trayectoria y tarifas de modelo independiente." },
-      { property: "og:title", content: "Perfil de modelo — Lumière" },
-      { property: "og:description", content: "Portafolio profesional en Lumière." },
+      { property: "og:title", content: "Perfil de modelo — VELIA RUNWAY" },
+      { property: "og:description", content: "Portafolio profesional en VELIA RUNWAY." },
     ],
   }),
   component: ModelPage,
