@@ -30,6 +30,9 @@ function Pricing() {
       <p className="mx-auto mt-6 max-w-xl text-center text-muted-foreground">
         Lanzamiento: las primeras {FREE_MODEL_SLOTS} modelos y {FREE_AGENCY_SLOTS} agencias tienen su primer mes gratis.
       </p>
+      <div role="note" className="mx-auto mt-5 max-w-2xl rounded-2xl border border-primary/30 bg-primary/5 p-4 text-center text-sm text-muted-foreground">
+        Los precios mostrados son planes propuestos. El cobro en línea aún no está habilitado; registrarte no genera ningún cargo automático. La suscripción solo se activará cuando el proveedor de pagos esté integrado y confirmado.
+      </div>
       <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {plans.map((p) => (
           <div key={p.t + p.n} className={`glass crystal-tilt rounded-[2rem] p-8 ${p.hot ? "ring-2 ring-cherry" : ""}`}>
