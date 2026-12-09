@@ -65,7 +65,8 @@ function ModelEditor({ d }: { d: Me }) {
   const [video, setVideo] = useState<string | null>(m?.video_url ?? null);
   const [specs, setSpecs] = useState<string[]>(m?.specialties ?? []);
   const [level, setLevel] = useState<ModelLevel>(m?.level ?? "principiante");
-  const [busy, setBusy] = useState(false);\n  const [pendingDelete, setPendingDelete] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<string[]>([]);
   const { data: urls } = useMediaUrls([...photos, video]);
 
   async function upload(file: File) {
