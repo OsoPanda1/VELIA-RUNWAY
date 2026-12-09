@@ -6,14 +6,17 @@ export type ShortlistEntry = Pick<ModelRow, "id" | "stage_name" | "city" | "leve
 const STORAGE_KEY = "velia-runway-shortlist-v1";
 const CHANGE_EVENT = "velia-runway-shortlist-change";
 let inMemoryEntries: ShortlistEntry[] = [];
+let storageFallback = false;
 
 function readEntries(): ShortlistEntry[] {
   if (typeof window === "undefined") return inMemoryEntries;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      inMemoryEntries = [];
-      return [];
+      // If writes previously failed (for example, storage quota/privacy settings),
+      // preserve the current-session fallback instead of erasing it on every read.
+      if (!storageFallback) inMemoryEntries = [];
+      return inMemoryEntries;
     }
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return inMemoryEntries;
@@ -36,8 +39,10 @@ function persist(entries: ShortlistEntry[]) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    storageFallback = false;
   } catch {
     // Keep the current-session shortlist in memory if browser storage is blocked.
+    storageFallback = true;
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
