@@ -31,8 +31,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queueMicrotask(() => {
         if (!active) return;
         if (event === "SIGNED_OUT") {
-          void queryClient.cancelQueries();
-          queryClient.clear();
+          void queryClient.cancelQueries().finally(() => {
+            if (active) queryClient.clear();
+          });
         } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
           void queryClient.invalidateQueries();
         }
