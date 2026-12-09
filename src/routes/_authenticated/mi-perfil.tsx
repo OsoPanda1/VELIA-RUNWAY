@@ -119,19 +119,48 @@ function ModelEditor({ d }: { d: Me }) {
     const n = (k: string) => (s(k) ? Number(s(k)) : null);
     const name = s("stage_name");
     if (!name) { toast.error("Agrega tu nombre artístico."); return; }
+    const age = n("age");
+    const heightCm = n("height_cm");
+    const rateFrom = n("rate_from");
+    if (age !== null && (!Number.isInteger(age) || age < 16 || age > 100)) {
+      toast.error("La edad debe ser un número entero entre 16 y 100.");
+      return;
+    }
+    if (heightCm !== null && (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 230)) {
+      toast.error("La estatura debe estar entre 100 y 230 cm.");
+      return;
+    }
+    if (rateFrom !== null && (!Number.isFinite(rateFrom) || rateFrom < 0)) {
+      toast.error("La tarifa debe ser un importe válido igual o mayor que cero.");
+      return;
+    }
+    if (specs.length > SPECIALTIES.length) {
+      toast.error("La selección de especialidades no es válida.");
+      return;
+    }
     setBusy(true);
     const row = {
-      user_id: d.uid, stage_name: name, city: s("city"), age: n("age"), height_cm: n("height_cm"),
+      user_id: d.uid, stage_name: name, city: s("city"), age, height_cm: heightCm,
       level, specialties: specs, style: s("style"), seeking: s("seeking"), bio: s("bio"),
-      experience: s("experience"), rate_from: n("rate_from"), rate_notes: s("rate_notes"),
+      experience: s("experience"), rate_from: rateFrom, rate_notes: s("rate_notes"),
       photos, video_url: video, published: photos.length > 0, updated_at: new Date().toISOString(),
     };
     const r1 = await supabase.from("models").upsert(row, { onConflict: "user_id" });
+    if (r1.error) {
+      setBusy(false);
+      toast.error("No se pudo guardar el portafolio. Tus cambios anteriores se conservaron.");
+      return;
+    }
     const r2 = await supabase.from("model_contacts").upsert({
       user_id: d.uid, email: s("c_email"), phone: s("c_phone"), whatsapp: s("c_whatsapp"), instagram: s("c_instagram"),
     });
+    if (r2.error) {
+      setBusy(false);
+      toast.error("El portafolio se guardó, pero los datos de contacto no. Revisa los permisos y vuelve a guardar.");
+      await qc.invalidateQueries();
+      return;
+    }
     setBusy(false);
-    if (r1.error || r2.error) { toast.error("No se pudo guardar el perfil y sus datos de contacto. Inténtalo de nuevo."); return; }
     if (pendingDelete.length > 0) {
       const { error: cleanupError } = await supabase.storage.from("model-media").remove(pendingDelete);
       if (cleanupError) toast.warning("El perfil se guardó, pero algunos archivos antiguos no pudieron limpiarse.");
