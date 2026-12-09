@@ -5,9 +5,9 @@ import { FREE_AGENCY_SLOTS, FREE_MODEL_SLOTS, PLANS } from "@/lib/models";
 export const Route = createFileRoute("/precios")({
   head: () => ({
     meta: [
-      { title: "Membresía — Lumière" },
+      { title: "Membresía — VELIA RUNWAY" },
       { name: "description", content: `Planes para modelos desde $${PLANS.model.normal} MXN y agencias desde $${PLANS.agency.normal} MXN al mes.` },
-      { property: "og:title", content: "Membresía Lumière" },
+      { property: "og:title", content: "Membresía VELIA RUNWAY" },
       { property: "og:description", content: "Planes Normal y Premium para modelos y agencias." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -30,6 +30,9 @@ function Pricing() {
       <p className="mx-auto mt-6 max-w-xl text-center text-muted-foreground">
         Lanzamiento: las primeras {FREE_MODEL_SLOTS} modelos y {FREE_AGENCY_SLOTS} agencias tienen su primer mes gratis.
       </p>
+      <div role="note" className="mx-auto mt-5 max-w-2xl rounded-2xl border border-primary/30 bg-primary/5 p-4 text-center text-sm text-muted-foreground">
+        Los precios mostrados son planes propuestos. El cobro en línea aún no está habilitado; registrarte no genera ningún cargo automático. La suscripción solo se activará cuando el proveedor de pagos esté integrado y confirmado.
+      </div>
       <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {plans.map((p) => (
           <div key={p.t + p.n} className={`glass crystal-tilt rounded-[2rem] p-8 ${p.hot ? "ring-2 ring-cherry" : ""}`}>

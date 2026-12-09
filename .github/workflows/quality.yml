@@ -1,0 +1,44 @@
+name: Validate VELIA RUNWAY
+
+on:
+  push:
+    branches:
+      - main
+      - "evolution/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.5"
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      # TanStack Router generates routeTree.gen.ts during the Vite build.
+      # Build first so route tests see the actual filesystem route table,
+      # including newly added pages such as /desfiles.
+      - name: Production build and route generation
+        run: bun run build
+      - name: Unit tests
+        run: bun run test
+      - name: Lint
+        run: bun run lint

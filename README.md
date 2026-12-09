@@ -1,24 +1,49 @@
-# Talent Bloom
+# VELIA RUNWAY
 
-necesito algo muy muy facil de crear pero debe tener una elegancia un diseño y una presentacion visual espectacular, vamos a crear un sitio para modelos independientes chicas que buscan empleo o castings para ser edecanes, hostes, representar marcas, comerciales, sesiones de fotos y todo lo relacionado al modelaje, lo dividiremos en 4 categorias, principiante, medio, avanzado, profesional, cada modelo podra subir hasta 4 fotos como presentacion o portafolio profesional, un video, y podra incluir datos de un cv o trayectoria, especiicar area estilo o en que se especializa que busca si cobra que costos tiene su contratacion, y las agencias, o usuarios que busquen o deseen contratarlas deberan registrarse a la plataforma para poder acceder a sus datos de contacto, debemos integrar un metodo de pago minimo para subsidio de la plataforma que cubriran todos los usuarios por registrarse o tener un perfil con nosotros, investiga como son las paginas y sitios web similares mas populares del mundo y crea el proyecto
+**Plataforma editorial y profesional para talento independiente, moda y oportunidades de modelaje en México.**
 
-This project was built with [Lovable](https://lovable.dev).
+VELIA RUNWAY reúne portafolios de modelos, perfiles profesionales y convocatorias de casting, diseño y pasarela. La identidad visual utiliza una dirección editorial de alto contraste con acentos champagne, platino y cobre.
 
-## Build with Lovable
+## Estado actual
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c528cf1a-a6f7-4cc6-b5b3-125316043d5d).
+- **Portafolios:** perfiles de modelos con hasta cuatro fotos, video, nivel, especialidades y datos profesionales.
+- **Directorio:** navegación por nivel de experiencia y selección local de perfiles (shortlist).
+- **Oportunidades:** convocatorias clasificadas como casting, diseño y desfile; la base de datos debe seguir aplicando las reglas de autorización y elegibilidad.
+- **Autenticación:** Supabase Auth; el flujo de registro, confirmación de correo y OAuth depende de la configuración del proyecto desplegado.
+- **Multimedia:** carga al bucket `model-media`; el cliente valida formato y tamaño, pero las restricciones de seguridad deben aplicarse también en Supabase.
+- **Pagos:** **no habilitados**. Los precios o planes no deben interpretarse como cobros activos hasta integrar y probar un proveedor.
+- **Contratación:** la shortlist es local al navegador; no crea reservas, contratos ni notificaciones compartidas.
+- **Pasarela editorial:** la página `/desfiles` presenta contenido visual editorial y dirige a las convocatorias reales; no anuncia eventos ficticios.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Desarrollo
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requisitos: Bun 1.3.5 (versión usada en CI) y Node.js 22.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/OsoPanda1/VELIA-RUNWAY.git
+cd VELIA-RUNWAY
+bun install --frozen-lockfile
+bun run dev
 ```
+
+Comandos de calidad:
+
+```sh
+bun run test
+bun run lint
+bun run build
+```
+
+Configura las variables de entorno localmente a partir de `.env.example`. Nunca publiques claves privadas ni valores reales de secretos.
+
+## Seguridad y liberación
+
+Consulta:
+- [Puertas de producción](docs/PRODUCTION-GATES.md)
+- [Especificación de remediación de seguridad de base de datos](docs/DATABASE-SECURITY-REMEDIATION.md)
+
+La rama de hardening no se considera lista para producción hasta que las políticas de Supabase se apliquen y prueben, y los jobs de test, lint y build finalicen correctamente. Los filtros de interfaz no sustituyen a RLS.
+
+## Lovable
+
+El repositorio sigue conectado al proyecto [VELIA RUNWAY en Lovable](https://lovable.dev/projects/c528cf1a-a6f7-4cc6-b5b3-125316043d5d). Los cambios versionados en la rama conectada pueden sincronizarse con el editor; las modificaciones del esquema de base de datos siguen el flujo gestionado descrito en `AGENTS.md`.

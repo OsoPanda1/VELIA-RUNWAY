@@ -11,9 +11,9 @@ import shoot from '@/assets/photoshoot.jpg';
 
 export const Route = createFileRoute('/')({
  head: () => ({ meta: [
-  { title: 'Lumière — Talento, moda y alta costura en México' },
+  { title: 'VELIA RUNWAY — Talento, moda y alta costura en México' },
   { name: 'description', content: 'Modelos independientes, diseñadores, desfiles y castings. Descubre talento y oportunidades profesionales en México.' },
-  { property: 'og:title', content: 'Lumière — Talento en su máxima expresión' },
+  { property: 'og:title', content: 'VELIA RUNWAY — Talento en su máxima expresión' },
   { property: 'og:description', content: 'Portafolios de modelos y convocatorias de agencias, marcas y diseñadores.' },
   { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
  ] }), component: Home,
@@ -25,18 +25,18 @@ function Home() {
    <img src={couture.url} alt="Modelo con vestido escultórico de alta costura en una sesión editorial" width={1792} height={1008} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
    <div className="relative z-10 mx-auto flex h-full max-w-[1200px] flex-col justify-center px-6 md:px-8">
     <p className="editorial-kicker mb-6 text-platinum">MÉXICO · TALENTO INDEPENDIENTE</p>
-    <h1 className="font-display text-7xl leading-none text-pearl md:text-8xl">Lumière<span className="text-primary">.</span></h1>
+    <h1 className="font-display text-7xl leading-none text-pearl md:text-8xl">VELIA RUNWAY<span className="text-primary">.</span></h1>
     <p className="mt-5 max-w-sm font-display text-3xl leading-tight text-pearl md:text-4xl">El talento merece<br /><em>un gran escenario.</em></p>
     <p className="mt-5 max-w-xs text-sm leading-relaxed text-platinum">Modelos. Diseñadores. Marcas.<br />Una nueva mirada al modelaje en México.</p>
     <div className="mt-8 flex flex-wrap gap-3"><Button variant="cherry" size="lg" asChild><Link to="/auth" search={{ tipo: 'model' }}>Crear mi portafolio <ArrowUpRight /></Link></Button><Button variant="glass" size="lg" asChild><Link to="/modelos" search={{ nivel: undefined }}>Descubrir talento <ArrowRight /></Link></Button></div>
    </div>
-   <p className="absolute bottom-5 right-6 z-10 text-[10px] text-platinum">LUMIÈRE EDITORIAL / 01 · IMAGEN IA</p>
+   <p className="absolute bottom-5 right-6 z-10 text-[10px] text-platinum">VELIA RUNWAY EDITORIAL / 01 · IMAGEN IA</p>
   </section>
   <div className="flex flex-wrap justify-between gap-4 border-b border-border px-6 py-5 text-xs text-muted-foreground md:px-10"><span>MODELAJE CON IDENTIDAD PROPIA</span><span>PORTAFOLIOS · CASTINGS · ALTA COSTURA</span><span className="text-platinum">INDEPENDIENTE. EXTRAORDINARIA.</span></div>
   <section className="paper-band"><div className="editorial-section">
-   <div className="editorial-rule flex flex-wrap items-end justify-between gap-5 pb-7"><div><p className="editorial-kicker mb-3 text-paper-muted">01 / EL UNIVERSO LUMIÈRE</p><h2 className="editorial-title">Encuentra tu <em>escenario.</em></h2></div><p className="max-w-xs text-sm leading-relaxed text-paper-muted">Del primer casting a la pasarela. Oportunidades para cada etapa de tu trayectoria.</p></div>
+   <div className="editorial-rule flex flex-wrap items-end justify-between gap-5 pb-7"><div><p className="editorial-kicker mb-3 text-paper-muted">01 / EL UNIVERSO VELIA RUNWAY</p><h2 className="editorial-title">Encuentra tu <em>escenario.</em></h2></div><p className="max-w-xs text-sm leading-relaxed text-paper-muted">Del primer casting a la pasarela. Oportunidades para cada etapa de tu trayectoria.</p></div>
    <div className="mt-9 grid gap-7 md:grid-cols-3">
-    <Link to="/disenadores" className="group"><img src={atelier.url} alt="Diseñadora trabajando en un vestido en su atelier; imagen editorial IA" className="aspect-[3/4] w-full object-cover" loading="lazy" /><div className="mt-4 flex items-center justify-between"><h3 className="text-2xl">Diseñadores & alta costura</h3><ArrowUpRight className="size-5 shrink-0" /></div><p className="mt-2 text-sm text-paper-muted">Fittings, colecciones y proyectos de autor.</p></Link>
+    <Link to="/castings" search={{ categoria: "diseno" }} className="group"><img src={atelier.url} alt="Diseñadora trabajando en un vestido en su atelier; imagen editorial IA" className="aspect-[3/4] w-full object-cover" loading="lazy" /><div className="mt-4 flex items-center justify-between"><h3 className="text-2xl">Diseñadores & alta costura</h3><ArrowUpRight className="size-5 shrink-0" /></div><p className="mt-2 text-sm text-paper-muted">Fittings, colecciones y proyectos de autor.</p></Link>
     <Link to="/desfiles" className="group"><img src={couture.url} alt="Vestido de alta costura; imagen editorial IA" className="aspect-[3/4] w-full object-cover object-right" loading="lazy" /><div className="mt-4 flex items-center justify-between"><h3 className="text-2xl">Desfiles & pasarela</h3><ArrowUpRight className="size-5" /></div><p className="mt-2 text-sm text-paper-muted">Presencia, movimiento y expresión.</p></Link>
     <Link to="/castings" className="group"><img src={shoot} alt="Modelo en una producción fotográfica editorial" className="aspect-[3/4] w-full object-cover" loading="lazy" /><div className="mt-4 flex items-center justify-between"><h3 className="text-2xl">Castings & campañas</h3><ArrowUpRight className="size-5" /></div><p className="mt-2 text-sm text-paper-muted">Fotografía, comerciales y marcas.</p></Link>
    </div>
