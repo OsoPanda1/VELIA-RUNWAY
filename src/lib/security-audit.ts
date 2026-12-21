@@ -70,7 +70,7 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
 
   const contactExpression = readableContactPolicies.map((policy) => normalize(policy.qual)).join("|");
   if (
-    !contactExpression.includes("auth.uid()") ||
+    !contactExpression.includes("auth.uid") ||
     !contactExpression.includes("account_type") ||
     !contactExpression.includes("agency")
   ) {
@@ -91,12 +91,12 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
     const body = normalize(trigger.function_definition);
     return (
       body.includes("account_type") &&
-      (body.includes("auth.role()") || body.includes("request.jwt.claim.role") || body.includes("auth.uid()")) &&
+      (body.includes("auth.role") || body.includes("request.jwt.claim.role") || body.includes("auth.uid")) &&
       (body.includes("raiseexception") || body.includes("raise"))
     );
   });
   const profilePolicyAllowsSelfUpdate = profileUpdatePolicies.some((policy) =>
-    normalize(policy.qual).includes("auth.uid()=id"),
+    normalize(policy.qual).includes("auth.uid=id"),
   );
   if (profilePolicyAllowsSelfUpdate && !hasAccountTypeGuard) {
     findings.push({
@@ -114,7 +114,7 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
   );
   const broadMediaPolicy = mediaPolicies.find((policy) => {
     const expression = normalize(policy.qual);
-    const ownerScoped = expression.includes("auth.uid()") && expression.includes("foldername");
+    const ownerScoped = expression.includes("auth.uid") && expression.includes("foldername");
     const publishedRecordScoped = expression.includes("public.models") && expression.includes("published");
     return isUnconditionallyOpen(policy) || (!ownerScoped && !publishedRecordScoped);
   });
