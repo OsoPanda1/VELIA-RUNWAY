@@ -97,7 +97,16 @@ const hardenedState: SecurityAuditInput = {
     id: "model-media",
     public: false,
     file_size_limit: 52428800,
-    allowed_mime_types: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "video/mp4", "video/webm", "video/quicktime"],
+    allowed_mime_types: [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/avif",
+      "image/gif",
+      "video/mp4",
+      "video/webm",
+      "video/quicktime",
+    ],
   },
 };
 
