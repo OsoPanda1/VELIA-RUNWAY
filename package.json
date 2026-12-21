@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "security:db-audit": "bun run scripts/check-supabase-security.ts"
   },
   "overrides": {
     "rolldown": "1.2.1"
