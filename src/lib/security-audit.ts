@@ -104,10 +104,9 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
     .map((policy) => normalize(policy.qual))
     .join("|");
   if (
-    !contactExpression.includes("auth.uid") ||
-    !contactExpression.includes("user_id") ||
-    !contactExpression.includes("account_type") ||
-    !contactExpression.includes("agency")
+    !contactExpression.includes("auth.uid=user_id") ||
+    !contactExpression.includes("id=auth.uid") ||
+    !contactExpression.includes("account_type=agency")
   ) {
     findings.push({
       id: "contacts-owner-agency-boundary",
@@ -158,12 +157,11 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
   );
   const broadMediaPolicy = mediaPolicies.find((policy) => {
     const expression = normalize(policy.qual);
-    const ownerScoped = expression.includes("auth.uid") && expression.includes("foldername");
+    const ownerScoped = expression.includes("foldername[name][1]=auth.uid");
     const publishedRecordScoped =
       expression.includes("public.models") &&
       expression.includes("published") &&
-      expression.includes("name") &&
-      (expression.includes("photos") || expression.includes("video_url"));
+      (expression.includes("name=anym.photos") || expression.includes("name=m.video_url"));
     return isUnconditionallyOpen(policy) || (!ownerScoped && !publishedRecordScoped);
   });
   if (broadMediaPolicy) {
