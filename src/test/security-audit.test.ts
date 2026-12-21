@@ -133,13 +133,27 @@ describe("Supabase production security audit", () => {
         "media-mime-allowlist-missing",
       ]),
     );
-    expect(findings.every((finding) => finding.severity === "P0" || finding.severity === "P1")).toBe(true);
+    expect(
+      findings.every((finding) => finding.severity === "P0" || finding.severity === "P1"),
+    ).toBe(true);
   });
 
   it("passes a representative hardened policy state", () => {
     expect(auditSupabaseSecurity(hardenedState)).toEqual([]);
   });
 
+  it("rejects published-media policies that do not bind the object path to a model record", () => {
+    const policies = hardenedState.policies.map((policy) =>
+      policy.policyname === "published model media read"
+        ? {
+            ...policy,
+            qual: "(bucket_id = 'model-media' AND EXISTS (SELECT 1 FROM public.models m WHERE m.published = true))",
+          }
+        : policy,
+    );
+    const findings = auditSupabaseSecurity({ ...hardenedState, policies });
+    expect(findings.map((finding) => finding.id)).toContain("media-bucket-unrestricted-select");
+  });
   it("accepts PostgreSQL bigint values returned as strings", () => {
     const findings = auditSupabaseSecurity({
       ...hardenedState,
@@ -165,7 +179,10 @@ describe("Supabase production security audit", () => {
       },
     });
     expect(findings.map((finding) => finding.id)).toEqual(
-      expect.arrayContaining(["media-mime-allowlist-too-broad", "media-mime-allowlist-incomplete"]),
+      expect.arrayContaining([
+        "media-mime-allowlist-too-broad",
+        "media-mime-allowlist-incomplete",
+      ]),
     );
   });
 
