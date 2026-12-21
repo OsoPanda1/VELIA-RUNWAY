@@ -34,6 +34,12 @@ const openState: SecurityAuditInput = {
       with_check: null,
     },
   ],
+  rlsStatuses: [
+    { schemaname: "public", tablename: "model_contacts", rls_enabled: true },
+    { schemaname: "public", tablename: "profiles", rls_enabled: true },
+    { schemaname: "public", tablename: "models", rls_enabled: true },
+    { schemaname: "storage", tablename: "objects", rls_enabled: true },
+  ],
   profileTriggers: [],
   mediaBucket: {
     id: "model-media",
@@ -166,11 +172,13 @@ describe("Supabase production security audit", () => {
   it("fails closed when policy metadata is missing", () => {
     const findings = auditSupabaseSecurity({
       policies: [],
+      rlsStatuses: [],
       profileTriggers: [],
       mediaBucket: null,
     });
     expect(findings.map((finding) => finding.id)).toEqual(
       expect.arrayContaining([
+        "rls-disabled-public.model_contacts",
         "contacts-owner-agency-boundary",
         "media-bucket-read-policy-missing",
         "media-bucket-missing",
