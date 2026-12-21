@@ -2,6 +2,7 @@ import postgres from "postgres";
 import {
   auditSupabaseSecurity,
   type MediaBucket,
+  type RlsStatus,
   type SupabasePolicy,
   type SupabaseTrigger,
 } from "../src/lib/security-audit";
@@ -33,6 +34,17 @@ if (!databaseUrl) {
          ORDER BY schemaname, tablename, policyname`,
       )) as unknown as SupabasePolicy[];
 
+      const rlsStatuses = (await transaction.unsafe(
+        `SELECT n.nspname AS schemaname,
+                c.relname AS tablename,
+                c.relrowsecurity AS rls_enabled
+         FROM pg_class c
+         JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE ((n.nspname = 'public' AND c.relname IN ('model_contacts', 'profiles', 'models'))
+             OR (n.nspname = 'storage' AND c.relname = 'objects'))
+           AND c.relkind IN ('r', 'p')`,
+      )) as unknown as RlsStatus[];
+
       const profileTriggers = (await transaction.unsafe(
         `SELECT t.tgname AS trigger_name,
                 pg_get_triggerdef(t.oid) AS definition,
@@ -52,6 +64,7 @@ if (!databaseUrl) {
 
       return auditSupabaseSecurity({
         policies,
+        rlsStatuses,
         profileTriggers,
         mediaBucket: buckets[0] ?? null,
       });
