@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { LEVELS, SPECIALTIES, useMediaUrls, type ModelLevel } from "@/lib/models";
 import { validateProfileNumbers } from "@/lib/profile-validation";
+import { VerificationPanel } from "@/components/site/VerificationPanel";
 
 export const Route = createFileRoute("/_authenticated/mi-perfil")({
   head: () => ({ meta: [{ title: "Mi perfil — VELIA RUNWAY" }, { name: "description", content: "Administra tu perfil en VELIA RUNWAY." }, { property: "og:title", content: "Mi perfil — VELIA RUNWAY" }, { property: "og:description", content: "Administra tu portafolio." }] }),
@@ -41,22 +42,13 @@ function MyProfile() {
       </main>
     );
   }
-  if (data.profile.account_type !== "model") {
-    return (
-      <main className="mx-auto max-w-xl px-4 pt-20 text-center">
-        <h1 className="text-5xl text-platinum-shine">Hola{data.profile.full_name ? `, ${data.profile.full_name}` : ""}</h1>
-        <p className="mt-4 text-muted-foreground">Tu cuenta profesional puede explorar modelos y administrar las oportunidades que haya publicado. El tipo de cuenta no se puede cambiar desde esta pantalla.</p>
-        <Button variant="cherry" size="xl" className="mt-8" asChild><Link to="/modelos" search={{ nivel: undefined }}>Explorar modelos</Link></Button>
-        <Button variant="glass" size="xl" className="mt-4 w-full" asChild><Link to="/castings" search={{ categoria: "casting" }}>Administrar oportunidades</Link></Button>
-      </main>
-    );
-  }
+  if (data.profile.account_type !== "model") return <AgencyEditor d={data} />;
   return <ModelEditor d={data} />;
 }
 
 type Me = {
   uid: string; email: string;
-  profile: { account_type: string; full_name: string | null } | null;
+  profile: { account_type: string; full_name: string | null; company_name: string | null; city: string | null; website: string | null; about: string | null } | null;
   model: import("@/lib/models").ModelRow | null;
   contact: { email: string | null; phone: string | null; whatsapp: string | null; instagram: string | null } | null;
 };
@@ -172,6 +164,7 @@ function ModelEditor({ d }: { d: Me }) {
         <h1 className="text-5xl md:text-6xl"><span className="text-platinum-shine">Mi</span> <em className="text-cherry">portafolio</em></h1>
         {m && <Link to="/modelos/$id" params={{ id: m.id }} className="text-sm text-accent underline">Ver perfil público →</Link>}
       </div>
+      <VerificationPanel accountType="model" />
       <form onSubmit={save} className="mt-10 space-y-6">
         <section className="glass rounded-[2rem] p-7">
           <h2 className="text-2xl">Fotos ({photos.length}/4)</h2>

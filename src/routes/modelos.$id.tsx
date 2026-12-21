@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { levelLabel, useMediaUrls } from "@/lib/models";
+import { useVerifiedProfiles } from "@/lib/trust";
+import { TrustBadge } from "@/components/site/TrustBadge";
+import { ReportControl } from "@/components/site/ReportControl";
 
 export const Route = createFileRoute("/modelos/$id")({
   head: () => ({
@@ -13,6 +16,8 @@ export const Route = createFileRoute("/modelos/$id")({
       { name: "description", content: "Portafolio, trayectoria y tarifas de modelo independiente." },
       { property: "og:title", content: "Perfil de modelo — VELIA RUNWAY" },
       { property: "og:description", content: "Portafolio profesional en VELIA RUNWAY." },
+      { property: "og:type", content: "profile" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ModelPage,
@@ -31,6 +36,7 @@ function ModelPage() {
     },
   });
   const { data: urls } = useMediaUrls([...(m?.photos ?? []), m?.video_url]);
+  const { data: verifiedProfiles } = useVerifiedProfiles([m?.user_id]);
   const { data: accountType, error: accountTypeError } = useQuery({
     queryKey: ["contact-access", user?.id],
     enabled: !!user,
@@ -72,7 +78,7 @@ function ModelPage() {
         )}
       </div>
       <div className="fade-up">
-        <span className="bg-cherry rounded-full px-4 py-1.5 text-xs text-primary-foreground">{levelLabel(m.level)}</span>
+        <div className="flex flex-wrap items-center gap-2"><span className="bg-cherry rounded-full px-4 py-1.5 text-xs text-primary-foreground">{levelLabel(m.level)}</span><TrustBadge status={verifiedProfiles?.has(m.user_id) ? "verified" : "unverified"} /></div>
         <h1 className="mt-6 text-6xl text-platinum-shine">{m.stage_name}</h1>
         <p className="mt-3 text-muted-foreground">{[m.city, m.age && `${m.age} años`, m.height_cm && `${m.height_cm} cm`].filter(Boolean).join(" · ")}</p>
         <div className="mt-6 flex flex-wrap gap-2">
@@ -110,6 +116,10 @@ function ModelPage() {
               <Button variant="cherry" className="mt-4" asChild><Link to="/auth" search={{ tipo: "agency" }}>Registrarte como agencia o cliente</Link></Button>
             </div>
           )}
+        </div>
+        <div className="mt-6 border-t border-border pt-5">
+          <ReportControl type="model" targetId={m.id} />
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Un distintivo verificado acredita una revisión de identidad, no garantiza contrataciones ni pagos. Reporta cualquier conducta sospechosa.</p>
         </div>
       </div>
     </main>

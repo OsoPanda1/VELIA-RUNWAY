@@ -10,13 +10,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { canApply, CATEGORIES, isOpen, type Category } from "@/lib/opportunities";
 import { LEVELS, type ModelLevel } from "@/lib/models";
+import { useVerifiedProfiles } from "@/lib/trust";
+import { TrustBadge } from "@/components/site/TrustBadge";
+import { ReportControl } from "@/components/site/ReportControl";
+import { ApplicationComposer } from "@/components/site/ApplicationComposer";
 
-type Search = { categoria?: Category };
+type Search = { categoria?: Category | undefined };
 
 export const Route = createFileRoute("/castings")({
   validateSearch: (search: Record<string, unknown>): Search => ({
-    categoria: search.categoria === "diseno" || search.categoria === "desfile" || search.categoria === "casting"
-      ? search.categoria
+    categoria: search["categoria"] === "diseno" || search["categoria"] === "desfile" || search["categoria"] === "casting"
+      ? search["categoria"]
       : undefined,
   }),
   head: () => ({
@@ -39,8 +43,6 @@ function Castings() {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [targetLevels, setTargetLevels] = useState<ModelLevel[]>(["principiante", "medio", "avanzado", "profesional"]);
-  const [applicationFor, setApplicationFor] = useState<string | null>(null);
-  const [applicationMessage, setApplicationMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
   const { data: me, isLoading: profileLoading, error: profileError } = useQuery({
@@ -49,13 +51,13 @@ function Castings() {
     queryFn: async () => {
       const { data: profile, error } = await supabase.from("profiles").select("account_type").eq("id", user!.id).maybeSingle();
       if (error) throw error;
-      if (!profile) return { type: null as string | null, level: null as ModelLevel | null, published: false };
+      if (!profile) return { type: null as string | null, level: null as ModelLevel | null, published: false, experience: "", interests: "" };
       if (profile.account_type === "model") {
-        const { data: model, error: modelError } = await supabase.from("models").select("level,published").eq("user_id", user!.id).maybeSingle();
+        const { data: model, error: modelError } = await supabase.from("models").select("level,published,experience,specialties,seeking").eq("user_id", user!.id).maybeSingle();
         if (modelError) throw modelError;
-        return { type: profile.account_type, level: model?.level ?? null, published: model?.published ?? false };
+        return { type: profile.account_type, level: model?.level ?? null, published: model?.published ?? false, experience: model?.experience ?? "", interests: model?.seeking || model?.specialties.join(", ") || "" };
       }
-      return { type: profile.account_type, level: null as ModelLevel | null, published: false };
+      return { type: profile.account_type, level: null as ModelLevel | null, published: false, experience: "", interests: "" };
     },
   });
 
@@ -67,6 +69,8 @@ function Castings() {
       return data ?? [];
     },
   });
+
+  const { data: verifiedOwners } = useVerifiedProfiles(list.map((item) => item.owner_id));
 
   const { data: applications = [], error: applicationsError } = useQuery({
     queryKey: ["casting-applications", user?.id, me?.type],
@@ -130,35 +134,6 @@ function Castings() {
       await queryClient.invalidateQueries({ queryKey: ["castings"] });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No se pudo publicar la oportunidad.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function apply(id: string) {
-    if (!user || me?.type !== "model") {
-      toast.error("Inicia sesión con una cuenta de modelo para postularte.");
-      return;
-    }
-    const opportunity = list.find((item) => item.id === id);
-    if (!opportunity || !me.published || !me.level || !canApply(me.type, me.level, opportunity)) {
-      toast.error("Tu portafolio debe estar publicado y cumplir los requisitos de esta convocatoria.");
-      return;
-    }
-    setSaving(true);
-    try {
-      const { error } = await supabase.from("casting_applications").insert({
-        casting_id: id,
-        user_id: user.id,
-        message: applicationMessage.trim() || null,
-      });
-      if (error) throw error;
-      toast.success("Postulación enviada.");
-      setApplicationFor(null);
-      setApplicationMessage("");
-      await queryClient.invalidateQueries({ queryKey: ["casting-applications", user.id] });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo enviar la postulación.");
     } finally {
       setSaving(false);
     }
@@ -248,7 +223,7 @@ function Castings() {
                 <span className={`rounded-full px-3 py-1 text-xs ${openNow ? "bg-primary/15 text-foreground" : "bg-muted text-muted-foreground"}`}>{openNow ? "Recepción abierta" : "Cerrada"}</span>
               </div>
               <h2 className="mt-4 text-3xl">{item.title}</h2>
-              {item.company && <p className="mt-2 text-sm text-muted-foreground">{item.company}</p>}
+              <div className="mt-2 flex flex-wrap items-center gap-2">{item.company && <p className="text-sm text-muted-foreground">{item.company}</p>}<TrustBadge compact status={verifiedOwners?.has(item.owner_id) ? "verified" : "unverified"} /></div>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
                 {item.city && <span className="inline-flex items-center gap-1"><MapPin className="size-4" />{item.city}</span>}
                 {item.deadline && <span className="inline-flex items-center gap-1"><CalendarDays className="size-4" />Hasta {new Date(item.deadline + "T12:00:00").toLocaleDateString("es-MX")}</span>}
@@ -262,22 +237,15 @@ function Castings() {
               <div className="mt-6 border-t border-border pt-4">
                 {mine ? (
                   <p className="text-sm text-muted-foreground">{received.length} postulación(es) recibida(s).</p>
-                ) : canPost ? (
-                  applicationFor === item.id ? (
-                    <form onSubmit={(event) => { event.preventDefault(); void apply(item.id); }} className="space-y-3">
-                      <Textarea value={applicationMessage} onChange={(event) => setApplicationMessage(event.target.value)} maxLength={1200} placeholder="Mensaje breve para la agencia (opcional)" rows={3} className="rounded-xl" />
-                      <div className="flex gap-2"><Button type="submit" variant="cherry" disabled={saving}>{saving ? "Enviando…" : "Confirmar postulación"}</Button><Button type="button" variant="glass" onClick={() => { setApplicationFor(null); setApplicationMessage(""); }}>Cancelar</Button></div>
-                    </form>
-                  ) : (
-                    <Button variant="cherry" className="w-full" onClick={() => setApplicationFor(item.id)}>Postularme</Button>
-                  )
+                ) : canPost && user && me ? (
+                  <ApplicationComposer opportunity={item} userId={user.id} defaultExperience={me.experience} defaultInterests={me.interests} onSubmitted={async () => { await queryClient.invalidateQueries({ queryKey: ["casting-applications", user.id] }); }} />
                 ) : user && me?.type === "model" ? (
                   <p className="text-sm text-muted-foreground">{applied ? "Ya enviaste tu postulación." : !openNow ? "Esta convocatoria ya no recibe postulaciones." : !me.published ? "Publica tu portafolio para postularte." : "Tu nivel de experiencia no coincide con los requisitos de esta oportunidad."}</p>
                 ) : !user ? (
                   <Button variant="glass" className="w-full" asChild><Link to="/auth" search={{ tipo: "model" }}>Entra para postularte</Link></Button>
                 ) : null}
               </div>
-              <p className="mt-5 flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" />No compartas documentos sensibles ni pagues por adelantado a contactos no verificados. Reporta cualquier oferta sospechosa.</p>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"><p className="flex max-w-md items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" />No compartas documentos sensibles ni pagues por adelantado.</p><ReportControl type="casting" targetId={item.id} /></div>
             </article>
           );
         })}
