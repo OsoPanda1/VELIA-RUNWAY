@@ -14,6 +14,7 @@ The audit fails with exit code 1 when it detects a known security finding, exit 
 
 ## Checks
 
+- Verifies RLS is enabled on `public.model_contacts`, `public.profiles`, `public.models`, and `storage.objects`.
 - Rejects unconditional permissive SELECT policies on `public.model_contacts`.
 - Requires contact access policies to encode owner and agency authorization.
 - Requires a database trigger guard for client-side `profiles.account_type` changes when users can update their own profile.
