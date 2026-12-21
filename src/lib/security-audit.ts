@@ -18,7 +18,7 @@ export type SupabaseTrigger = {
 export type MediaBucket = {
   id: string;
   public: boolean;
-  file_size_limit: number | null;
+  file_size_limit: number | string | null;
   allowed_mime_types: string[] | null;
 };
 
@@ -221,7 +221,7 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
       }
     }
 
-    if (input.mediaBucket.file_size_limit !== 50 * 1024 * 1024) {
+    if (Number(input.mediaBucket.file_size_limit) !== 50 * 1024 * 1024) {
       findings.push({
         id: "media-file-size-limit",
         severity: "P1",
