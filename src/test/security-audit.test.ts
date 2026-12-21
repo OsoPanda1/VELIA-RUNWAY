@@ -97,7 +97,7 @@ const hardenedState: SecurityAuditInput = {
     id: "model-media",
     public: false,
     file_size_limit: 52428800,
-    allowed_mime_types: ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"],
+    allowed_mime_types: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "video/mp4", "video/webm", "video/quicktime"],
   },
 };
 
@@ -127,6 +127,26 @@ describe("Supabase production security audit", () => {
     expect(findings.map((finding) => finding.id)).toContain("media-bucket-public");
   });
 
+  it("rejects wildcard MIME allowlists and unsupported MIME types", () => {
+    const findings = auditSupabaseSecurity({
+      ...hardenedState,
+      mediaBucket: {
+        ...hardenedState.mediaBucket!,
+        allowed_mime_types: ["image/*", "video/mp4", "text/html"],
+      },
+    });
+    expect(findings.map((finding) => finding.id)).toEqual(
+      expect.arrayContaining(["media-mime-allowlist-too-broad", "media-mime-allowlist-incomplete"]),
+    );
+  });
+
+  it("requires the full 50 MiB upload limit used by the application", () => {
+    const findings = auditSupabaseSecurity({
+      ...hardenedState,
+      mediaBucket: { ...hardenedState.mediaBucket!, file_size_limit: 10 * 1024 * 1024 },
+    });
+    expect(findings.map((finding) => finding.id)).toContain("media-file-size-limit");
+  });
   it("fails closed when policy metadata is missing", () => {
     const findings = auditSupabaseSecurity({
       policies: [],
