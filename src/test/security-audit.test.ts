@@ -40,6 +40,12 @@ const openState: SecurityAuditInput = {
     { schemaname: "public", tablename: "models", rls_enabled: true },
     { schemaname: "storage", tablename: "objects", rls_enabled: true },
   ],
+  rlsStatuses: [
+    { schemaname: "public", tablename: "model_contacts", rls_enabled: true },
+    { schemaname: "public", tablename: "profiles", rls_enabled: true },
+    { schemaname: "public", tablename: "models", rls_enabled: true },
+    { schemaname: "storage", tablename: "objects", rls_enabled: true },
+  ],
   profileTriggers: [],
   mediaBucket: {
     id: "model-media",
@@ -141,6 +147,7 @@ describe("Supabase production security audit", () => {
     });
     expect(findings).toEqual([]);
   });
+
   it("flags public buckets even when row policies appear scoped", () => {
     const findings = auditSupabaseSecurity({
       ...hardenedState,
@@ -169,6 +176,7 @@ describe("Supabase production security audit", () => {
     });
     expect(findings.map((finding) => finding.id)).toContain("media-file-size-limit");
   });
+
   it("fails closed when policy metadata is missing", () => {
     const findings = auditSupabaseSecurity({
       policies: [],
