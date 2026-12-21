@@ -35,7 +35,7 @@ export type SecurityFinding = {
 };
 
 function normalize(value: string | null | undefined): string {
-  return (value ?? "").toLowerCase().replace(/[\s()"'\`]/g, "");
+  return (value ?? "").toLowerCase().replace(/[\s()'"]/g, "");
 }
 
 function roleList(roles: string[] | string): string[] {
@@ -44,7 +44,11 @@ function roleList(roles: string[] | string): string[] {
 }
 
 function isSelect(policy: SupabasePolicy, schema: string, table: string): boolean {
-  return policy.schemaname === schema && policy.tablename === table && policy.cmd.toUpperCase() === "SELECT";
+  return (
+    policy.schemaname === schema &&
+    policy.tablename === table &&
+    policy.cmd.toUpperCase() === "SELECT"
+  );
 }
 
 function isUnconditionallyOpen(policy: SupabasePolicy): boolean {
@@ -55,7 +59,9 @@ function isUnconditionallyOpen(policy: SupabasePolicy): boolean {
 
 export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFinding[] {
   const findings: SecurityFinding[] = [];
-  const contactPolicies = input.policies.filter((policy) => isSelect(policy, "public", "model_contacts"));
+  const contactPolicies = input.policies.filter((policy) =>
+    isSelect(policy, "public", "model_contacts"),
+  );
   const readableContactPolicies = contactPolicies.filter((policy) =>
     roleList(policy.roles).some((role) => role === "authenticated" || role === "public"),
   );
@@ -68,7 +74,9 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
     });
   }
 
-  const contactExpression = readableContactPolicies.map((policy) => normalize(policy.qual)).join("|");
+  const contactExpression = readableContactPolicies
+    .map((policy) => normalize(policy.qual))
+    .join("|");
   if (
     !contactExpression.includes("auth.uid") ||
     !contactExpression.includes("user_id") ||
@@ -78,7 +86,8 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
     findings.push({
       id: "contacts-owner-agency-boundary",
       severity: "P0",
-      message: "Contact SELECT policies must constrain access to the owner and explicitly authorized agency accounts.",
+      message:
+        "Contact SELECT policies must constrain access to the owner and explicitly authorized agency accounts.",
     });
   }
 
@@ -95,7 +104,9 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
       definition.includes("beforeupdateofaccount_type") &&
       body.includes("new.account_type") &&
       body.includes("old.account_type") &&
-      (body.includes("auth.role") || body.includes("request.jwt.claim.role") || body.includes("auth.uid")) &&
+      (body.includes("auth.role") ||
+        body.includes("request.jwt.claim.role") ||
+        body.includes("auth.uid")) &&
       body.includes("raiseexception")
     );
   });
@@ -106,34 +117,45 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
     findings.push({
       id: "profile-account-type-escalation",
       severity: "P0",
-      message: "The own-profile UPDATE policy has no detected database trigger blocking client-side account_type changes.",
+      message:
+        "The own-profile UPDATE policy has no detected database trigger blocking client-side account_type changes.",
     });
   }
 
   const mediaPolicies = input.policies.filter(
     (policy) =>
       isSelect(policy, "storage", "objects") &&
-      roleList(policy.roles).some((role) => role === "anon" || role === "authenticated" || role === "public") &&
+      roleList(policy.roles).some(
+        (role) => role === "anon" || role === "authenticated" || role === "public",
+      ) &&
       normalize(policy.qual).includes("bucket_id=model-media"),
   );
   const broadMediaPolicy = mediaPolicies.find((policy) => {
     const expression = normalize(policy.qual);
     const ownerScoped = expression.includes("auth.uid") && expression.includes("foldername");
-    const publishedRecordScoped = expression.includes("public.models") && expression.includes("published") && expression.includes("name") && (expression.includes("photos") || expression.includes("video_url"));
+    const publishedRecordScoped =
+      expression.includes("public.models") &&
+      expression.includes("published") &&
+      expression.includes("name") &&
+      (expression.includes("photos") || expression.includes("video_url"));
     return isUnconditionallyOpen(policy) || (!ownerScoped && !publishedRecordScoped);
   });
   if (broadMediaPolicy) {
     findings.push({
       id: "media-bucket-unrestricted-select",
       severity: "P0",
-      message: `storage.objects policy "${broadMediaPolicy.policyname}" grants model-media access without owner-folder or published-model scoping.`,
+      message:
+        'storage.objects policy "' +
+        broadMediaPolicy.policyname +
+        '" grants model-media access without owner-folder or published-model scoping.',
     });
   }
   if (mediaPolicies.length === 0) {
     findings.push({
       id: "media-bucket-read-policy-missing",
       severity: "P0",
-      message: "No explicit SELECT policy for model-media was found; verify owner and published-portfolio read behavior.",
+      message:
+        "No explicit SELECT policy for model-media was found; verify owner and published-portfolio read behavior.",
     });
   }
 
@@ -148,9 +170,11 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
       findings.push({
         id: "media-bucket-public",
         severity: "P0",
-        message: "The model-media bucket is marked public; signed URLs and RLS cannot provide a private-bucket boundary.",
+        message:
+          "The model-media bucket is marked public; signed URLs and RLS cannot provide a private-bucket boundary.",
       });
     }
+
     const supportedMimeTypes = [
       "image/jpeg",
       "image/png",
@@ -161,30 +185,42 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
       "video/webm",
       "video/quicktime",
     ];
-    const allowedMimeTypes = input.mediaBucket.allowed_mime_types?.map((mime) => mime.toLowerCase()) ?? [];
+    const allowedMimeTypes =
+      input.mediaBucket.allowed_mime_types?.map((mime) => mime.toLowerCase()) ?? [];
+
     if (allowedMimeTypes.length === 0) {
       findings.push({
         id: "media-mime-allowlist-missing",
         severity: "P1",
-        message: "The model-media bucket has no MIME allowlist; browser-side validation is not sufficient.",
+        message:
+          "The model-media bucket has no MIME allowlist; browser-side validation is not sufficient.",
       });
     } else {
-      if (allowedMimeTypes.some((mime) => mime.includes("*") || !supportedMimeTypes.includes(mime))) {
+      if (
+        allowedMimeTypes.some(
+          (mime) => mime.includes("*") || !supportedMimeTypes.includes(mime),
+        )
+      ) {
         findings.push({
           id: "media-mime-allowlist-too-broad",
           severity: "P1",
           message: "The model-media bucket MIME allowlist contains wildcard or unsupported types.",
         });
       }
+
       const missingTypes = supportedMimeTypes.filter((mime) => !allowedMimeTypes.includes(mime));
       if (missingTypes.length > 0) {
         findings.push({
           id: "media-mime-allowlist-incomplete",
           severity: "P1",
-          message: "The model-media MIME allowlist is missing supported types: " + missingTypes.join(", ") + ".",
+          message:
+            "The model-media MIME allowlist is missing supported types: " +
+            missingTypes.join(", ") +
+            ".",
         });
       }
     }
+
     if (input.mediaBucket.file_size_limit !== 50 * 1024 * 1024) {
       findings.push({
         id: "media-file-size-limit",
