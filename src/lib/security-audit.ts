@@ -15,6 +15,12 @@ export type SupabaseTrigger = {
   function_definition: string;
 };
 
+export type RlsStatus = {
+  schemaname: string;
+  tablename: string;
+  rls_enabled: boolean;
+};
+
 export type MediaBucket = {
   id: string;
   public: boolean;
@@ -24,6 +30,7 @@ export type MediaBucket = {
 
 export type SecurityAuditInput = {
   policies: SupabasePolicy[];
+  rlsStatuses: RlsStatus[];
   profileTriggers: SupabaseTrigger[];
   mediaBucket: MediaBucket | null;
 };
@@ -59,6 +66,25 @@ function isUnconditionallyOpen(policy: SupabasePolicy): boolean {
 
 export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFinding[] {
   const findings: SecurityFinding[] = [];
+  const requiredRlsTables = [
+    ["public", "model_contacts"],
+    ["public", "profiles"],
+    ["public", "models"],
+    ["storage", "objects"],
+  ] as const;
+  for (const [schema, table] of requiredRlsTables) {
+    const status = input.rlsStatuses.find(
+      (item) => item.schemaname === schema && item.tablename === table,
+    );
+    if (!status?.rls_enabled) {
+      findings.push({
+        id: "rls-disabled-" + schema + "." + table,
+        severity: "P0",
+        message: "Row-level security is not confirmed enabled for " + schema + "." + table + ".",
+      });
+    }
+  }
+
   const contactPolicies = input.policies.filter((policy) =>
     isSelect(policy, "public", "model_contacts"),
   );
