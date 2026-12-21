@@ -128,6 +128,13 @@ describe("Supabase production security audit", () => {
     expect(auditSupabaseSecurity(hardenedState)).toEqual([]);
   });
 
+  it("accepts PostgreSQL bigint values returned as strings", () => {
+    const findings = auditSupabaseSecurity({
+      ...hardenedState,
+      mediaBucket: { ...hardenedState.mediaBucket!, file_size_limit: "52428800" },
+    });
+    expect(findings).toEqual([]);
+  });
   it("flags public buckets even when row policies appear scoped", () => {
     const findings = auditSupabaseSecurity({
       ...hardenedState,
