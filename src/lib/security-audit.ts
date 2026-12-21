@@ -71,6 +71,7 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
   const contactExpression = readableContactPolicies.map((policy) => normalize(policy.qual)).join("|");
   if (
     !contactExpression.includes("auth.uid") ||
+    !contactExpression.includes("user_id") ||
     !contactExpression.includes("account_type") ||
     !contactExpression.includes("agency")
   ) {
@@ -88,11 +89,14 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
       policy.cmd.toUpperCase() === "UPDATE",
   );
   const hasAccountTypeGuard = input.profileTriggers.some((trigger) => {
+    const definition = normalize(trigger.definition);
     const body = normalize(trigger.function_definition);
     return (
-      body.includes("account_type") &&
+      definition.includes("beforeupdateofaccount_type") &&
+      body.includes("new.account_type") &&
+      body.includes("old.account_type") &&
       (body.includes("auth.role") || body.includes("request.jwt.claim.role") || body.includes("auth.uid")) &&
-      (body.includes("raiseexception") || body.includes("raise"))
+      body.includes("raiseexception")
     );
   });
   const profilePolicyAllowsSelfUpdate = profileUpdatePolicies.some((policy) =>
@@ -115,7 +119,7 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
   const broadMediaPolicy = mediaPolicies.find((policy) => {
     const expression = normalize(policy.qual);
     const ownerScoped = expression.includes("auth.uid") && expression.includes("foldername");
-    const publishedRecordScoped = expression.includes("public.models") && expression.includes("published");
+    const publishedRecordScoped = expression.includes("public.models") && expression.includes("published") && expression.includes("name") && (expression.includes("photos") || expression.includes("video_url"));
     return isUnconditionallyOpen(policy) || (!ownerScoped && !publishedRecordScoped);
   });
   if (broadMediaPolicy) {
@@ -147,22 +151,45 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
         message: "The model-media bucket is marked public; signed URLs and RLS cannot provide a private-bucket boundary.",
       });
     }
-    if (!input.mediaBucket.allowed_mime_types?.length) {
+    const supportedMimeTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/avif",
+      "image/gif",
+      "video/mp4",
+      "video/webm",
+      "video/quicktime",
+    ];
+    const allowedMimeTypes = input.mediaBucket.allowed_mime_types?.map((mime) => mime.toLowerCase()) ?? [];
+    if (allowedMimeTypes.length === 0) {
       findings.push({
         id: "media-mime-allowlist-missing",
         severity: "P1",
         message: "The model-media bucket has no MIME allowlist; browser-side validation is not sufficient.",
       });
+    } else {
+      if (allowedMimeTypes.some((mime) => mime.includes("*") || !supportedMimeTypes.includes(mime))) {
+        findings.push({
+          id: "media-mime-allowlist-too-broad",
+          severity: "P1",
+          message: "The model-media bucket MIME allowlist contains wildcard or unsupported types.",
+        });
+      }
+      const missingTypes = supportedMimeTypes.filter((mime) => !allowedMimeTypes.includes(mime));
+      if (missingTypes.length > 0) {
+        findings.push({
+          id: "media-mime-allowlist-incomplete",
+          severity: "P1",
+          message: "The model-media MIME allowlist is missing supported types: " + missingTypes.join(", ") + ".",
+        });
+      }
     }
-    if (
-      input.mediaBucket.file_size_limit == null ||
-      input.mediaBucket.file_size_limit <= 0 ||
-      input.mediaBucket.file_size_limit > 50 * 1024 * 1024
-    ) {
+    if (input.mediaBucket.file_size_limit !== 50 * 1024 * 1024) {
       findings.push({
         id: "media-file-size-limit",
         severity: "P1",
-        message: "The model-media bucket must have an explicit positive size limit no greater than the supported 50 MiB.",
+        message: "The model-media bucket must support the 50 MiB video limit exactly.",
       });
     }
   }
