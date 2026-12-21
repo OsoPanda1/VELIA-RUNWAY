@@ -110,7 +110,7 @@ export function auditSupabaseSecurity(input: SecurityAuditInput): SecurityFindin
     (policy) =>
       isSelect(policy, "storage", "objects") &&
       roleList(policy.roles).some((role) => role === "anon" || role === "authenticated" || role === "public") &&
-      normalize(policy.qual).includes("bucket_id='model-media'"),
+      normalize(policy.qual).includes("bucket_id=model-media"),
   );
   const broadMediaPolicy = mediaPolicies.find((policy) => {
     const expression = normalize(policy.qual);
