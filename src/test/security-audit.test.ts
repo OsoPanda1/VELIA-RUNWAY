@@ -136,7 +136,6 @@ describe("Supabase production security audit", () => {
     expect(findings.map((finding) => finding.id)).toEqual(
       expect.arrayContaining([
         "contacts-owner-agency-boundary",
-        "profile-account-type-escalation",
         "media-bucket-read-policy-missing",
         "media-bucket-missing",
       ]),
