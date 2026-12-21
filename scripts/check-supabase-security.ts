@@ -1,5 +1,10 @@
 import postgres from "postgres";
-import { auditSupabaseSecurity, type MediaBucket, type SupabasePolicy, type SupabaseTrigger } from "../src/lib/security-audit";
+import {
+  auditSupabaseSecurity,
+  type MediaBucket,
+  type SupabasePolicy,
+  type SupabaseTrigger,
+} from "../src/lib/security-audit";
 
 const databaseUrl = process.env.SUPABASE_DB_URL ?? process.env.DATABASE_URL;
 
